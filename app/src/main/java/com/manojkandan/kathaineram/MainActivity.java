@@ -26,6 +26,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private TextToSpeech tts;
     private volatile boolean voiceReady;
+    private Store store;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle state) {
@@ -49,6 +50,9 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
         });
+        store = new Store(this, json -> runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.storeState&&window.storeState(" + json + ")", null);
+        }));
         web.addJavascriptInterface(new Bridge(), "Android");
 
         tts = new TextToSpeech(this, status -> {
@@ -81,6 +85,10 @@ public class MainActivity extends Activity {
             AccessibilityManager am = getSystemService(AccessibilityManager.class);
             return am != null && am.isTouchExplorationEnabled();
         }
+        @JavascriptInterface public String store() { return store.state(null); }
+        @JavascriptInterface public void buy() { runOnUiThread(() -> store.buy()); }
+        @JavascriptInterface public void restore() { runOnUiThread(() -> store.refresh(true)); }
+        @JavascriptInterface public void testOwn() { store.testOwn(); }
         @JavascriptInterface public void bars(boolean dark) { runOnUiThread(() -> barColours(dark)); }
         @JavascriptInterface public void video(boolean on) { runOnUiThread(() -> videoMode(on)); }
     }
@@ -124,7 +132,13 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("window.goBack()", handled -> { if (!"true".equals(handled)) finish(); });
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (store != null) store.refresh(false);
+    }
+
     @Override protected void onDestroy() {
+        if (store != null) store.close();
         if (tts != null) tts.shutdown();
         WebView w = web; web = null;
         if (w != null) w.destroy();
