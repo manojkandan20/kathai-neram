@@ -12,6 +12,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
@@ -19,9 +20,9 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import java.util.Locale;
 
-/** Shows the bundled story page and lends it the phone's Tamil voice. */
+/** Shows the bundled story page and lends it the phone's Tamil, English and Hindi voices. */
 public class MainActivity extends Activity {
-    private static final Locale TAMIL = new Locale("ta", "IN");
+    private FrameLayout root;
     private WebView web;
     private TextToSpeech tts;
     private volatile boolean voiceReady;
@@ -29,8 +30,7 @@ public class MainActivity extends Activity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(234, 243, 220));
+        root = new FrameLayout(this);
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
@@ -46,7 +46,6 @@ public class MainActivity extends Activity {
         }
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
-        web.getSettings().setTextZoom(100);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
         });
@@ -54,8 +53,6 @@ public class MainActivity extends Activity {
 
         tts = new TextToSpeech(this, status -> {
             if (status != TextToSpeech.SUCCESS) return;
-            if (tts.setLanguage(TAMIL) < TextToSpeech.LANG_AVAILABLE) return;
-            tts.setSpeechRate(0.85f);
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String id) { }
                 @Override public void onDone(String id) { spoken(id); }
@@ -72,12 +69,36 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
-        /** Returns false when the phone has no Tamil voice; the page then turns by itself. */
-        @JavascriptInterface public boolean speak(String text, String id) {
-            return voiceReady && tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS;
+        /** Returns false when the phone has no voice for the language; the page then turns by itself. */
+        @JavascriptInterface public boolean speak(String text, String id, String lang, float rate) {
+            if (!voiceReady || tts.setLanguage(new Locale(lang, "IN")) < TextToSpeech.LANG_AVAILABLE) return false;
+            tts.setSpeechRate(rate);
+            return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS;
         }
         @JavascriptInterface public void stop() { if (voiceReady) tts.stop(); }
+        /** True when TalkBack is on, so the story voice does not start over it. */
+        @JavascriptInterface public boolean talkback() {
+            AccessibilityManager am = getSystemService(AccessibilityManager.class);
+            return am != null && am.isTouchExplorationEnabled();
+        }
+        @JavascriptInterface public void bars(boolean dark) { runOnUiThread(() -> barColours(dark)); }
         @JavascriptInterface public void video(boolean on) { runOnUiThread(() -> videoMode(on)); }
+    }
+
+    /** Keeps the clock and battery icons readable on the app's own light or dark colours. */
+    @SuppressWarnings("deprecation")
+    private void barColours(boolean dark) {
+        int page = dark ? Color.rgb(16, 32, 30) : Color.rgb(238, 245, 226);
+        root.setBackgroundColor(page);
+        web.setBackgroundColor(page);
+        if (Build.VERSION.SDK_INT >= 30) {
+            int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) c.setSystemBarsAppearance(dark ? 0 : light, light);
+        } else {
+            getWindow().setStatusBarColor(page);
+            getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+        }
     }
 
     /** Landscape, no system bars, screen kept on: ready for the phone's screen recorder. */
