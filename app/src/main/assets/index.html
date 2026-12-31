@@ -112,6 +112,15 @@ progress{flex:1;height:12px;appearance:none;border:0;border-radius:6px;overflow:
 .tr .gm{min-height:3.4rem;font-size:1.15rem;line-height:1.45;display:grid;place-items:center}.trb svg{flex:none;width:22px;height:22px}@media (max-width:359px){.trb svg{display:none}}
 @media (orientation:landscape) and (max-height:520px){.tr{display:grid;grid-template:auto auto auto 1fr/auto minmax(0,1fr);column-gap:20px;align-items:center}.tr canvas{grid-row:1/5;width:calc(100dvh - 104px)}.trh,.trb,.trl,.tr .gm{grid-column:2;margin:0}}
 @media (max-width:420px){.trb{gap:8px}.trb button{font-size:1.02rem;gap:4px;padding:6px 4px}.trb button:last-child svg{display:none}}
+dialog.full{height:96%;max-height:96%}dialog .px{position:absolute;right:16px;top:16px;z-index:2;box-shadow:0 1px 4px rgba(16,40,36,.25)}dialog:not(.full) h1{padding-inline-end:60px}
+.pay h1{font-size:1.75rem;line-height:1.35;margin:18px 0 10px}.pay h2{margin:28px 0 10px}.phero{border-radius:22px;overflow:hidden;aspect-ratio:16/9}.phero svg{display:block}
+.price{background:var(--card);border-radius:22px;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.price b{font-size:2.3rem;line-height:1.2;font-weight:800;color:var(--act)}.price .own{font-size:1.2rem;color:inherit}.price span{font-weight:600;font-size:1.05rem}.price small{flex-basis:100%;font-size:1rem;color:var(--soft);line-height:1.45}
+.peek{list-style:none;padding:0 20px 4px;margin:0 -20px;display:flex;gap:12px;overflow-x:auto}.peek li{flex:0 0 150px}.peek .art{border-radius:16px;overflow:hidden;aspect-ratio:3/2;height:auto}.peek svg{display:block}.peek span{display:block;font-weight:600;font-size:1rem;line-height:1.4;margin-top:6px}
+.pay table{width:100%;border-collapse:collapse;margin-top:22px;background:var(--card);border-radius:20px;overflow:hidden}.pay th,.pay td{padding:11px 8px;text-align:center;font-size:1.05rem;line-height:1.35;border-top:1px solid var(--line)}.pay thead th,.pay thead td{border-top:0}.pay tbody th{text-align:start;font-weight:600;padding-inline-start:16px}.pay td:last-child,.pay thead th:last-child{background:var(--pill);color:var(--pillink);font-weight:800}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;position:relative;padding:4px 0 14px 50px;min-height:44px;line-height:1.5}.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:36px;height:36px;border-radius:50%;background:var(--act);color:var(--acttx);display:grid;place-items:center;font-weight:800}
+.pay details{background:var(--card);border-radius:18px;padding:4px 16px;margin-bottom:10px}.pay summary{min-height:52px;display:flex;align-items:center;font-weight:700;line-height:1.4;cursor:pointer}.pay details p{margin:0 0 12px}
+.paybar{position:sticky;bottom:-24px;margin:12px -20px -24px;padding:12px 20px 20px;background:var(--bg);border-top:1px solid var(--line)}.paybar .go{margin:0;width:100%}
+#gate h1:focus{outline:0;box-shadow:none}.pay table{table-layout:fixed}.pay thead td{width:49%}.pay thead th:last-child{width:29%}.pay th,.pay td{font-size:1rem;padding:11px 5px;overflow-wrap:anywhere}.pay tbody th{padding-inline-start:14px}
 </style></head><body>
 <div id="app"><nav id="nav"></nav>
 <main id="main" tabindex="-1">
@@ -961,6 +970,55 @@ DECKS.push(
 TRACE.push(...NUM.map(n=>({b:n[0],w:n[1]})));
 WORDS.push(...['birds','things'].flatMap(k=>DK(k).cards.filter(c=>!WORDS.some(w=>w[0]===c.t)).map(c=>[c.t,c.m[1].split(',')[0],c.m[2],c.art])));
 GU.p1=[`எல்லா ${STORIES.length} கதைகளும், ${DECKS.length} பாடங்களும்`,`All ${STORIES.length} stories and ${DECKS.length} lessons`,`सभी ${STORIES.length} कहानियाँ और ${DECKS.length} पाठ`];
+/* Version 1.10: the full pack page. Payment itself always happens inside Google Play; the app never sees a card or UPI number. */
+Object.assign(GU,{
+payh:['உங்கள் குழந்தைக்கு முழுத் தமிழ் உலகம்','The whole world of Tamil for your child','आपके बच्चे के लिए पूरा तमिल संसार'],
+once:['ஒரே முறை. மாதக் கட்டணம் இல்லை.','Pay once. No monthly fee.','एक बार भुगतान। कोई मासिक शुल्क नहीं।'],
+sample:['மாதிரி விலை. உண்மையான விலை Google Play-இல் வரும்.','Sample price. The real price comes from Google Play.','नमूना मूल्य। असली मूल्य Google Play से आएगा।'],
+noprice:['விலையை Google Play-இலிருந்து பெறுகிறோம்…','Getting the price from Google Play…','Google Play से मूल्य ला रहे हैं…'],
+inside:['உள்ளே என்ன இருக்கிறது?','What is inside?','अंदर क्या है?'],
+freeC:['இலவசம்','Free','मुफ़्त'],fullC:['முழுத் தொகுப்பு','Full pack','पूरा पैक'],
+r1:['கதைகள்','Stories','कहानियाँ'],r2:['பாடங்கள்','Lessons','पाठ'],r3:['விளையாட்டுகள்','Games','खेल'],r4:['எழுதிப் பழக','Letters to trace','लिखने के अक्षर'],r5:['நீங்களே செய்யும் கதைகள்','Stories you make','खुद बनाई कहानियाँ'],r6:['விளம்பரங்கள்','Ads','विज्ञापन'],
+no0:['இல்லை','None','नहीं'],
+howp:['எப்படிப் பணம் செலுத்துவது?','How do I pay?','भुगतान कैसे करें?'],
+h1:['பெரியவர் ஒருவர் சின்னக் கணக்கு ஒன்றுக்கு விடை எழுத வேண்டும்.','A grown-up answers a small sum.','कोई बड़ा एक छोटा सवाल हल करे।'],
+h2:['Google Play திறக்கும். உங்கள் கணக்கில் உள்ள UPI, கார்டு போன்ற முறையைத் தேர்ந்தெடுங்கள்.','Google Play opens. Choose a way to pay from your account, such as UPI or a card.','Google Play खुलेगा। अपने खाते से UPI या कार्ड जैसा तरीका चुनें।'],
+h3:['பணம் செலுத்தியதும் எல்லாம் தானாகத் திறக்கும்.','Everything unlocks by itself after you pay.','भुगतान होते ही सब अपने आप खुल जाएगा।'],
+qa:['பெற்றோர் கேட்பவை','Questions parents ask','माता-पिता के सवाल'],
+q1:['என் கார்டு விவரம் பாதுகாப்பாக இருக்குமா?','Are my card details safe?','क्या मेरे कार्ड की जानकारी सुरक्षित है?'],a1:['பணம் Google Play வழியாகச் செலுத்தப்படுகிறது. கார்டு அல்லது UPI விவரம் இந்தச் செயலிக்கு வராது.','You pay through Google Play. This app never receives your card or UPI details.','भुगतान Google Play से होता है। कार्ड या UPI की जानकारी इस ऐप को नहीं मिलती।'],
+q2:['புது ஃபோன் வாங்கினால்?','What if I get a new phone?','नया फ़ोन लिया तो?'],a2:['அதே Google கணக்கில் உள்நுழைந்து, “முன்பே வாங்கியதை மீட்டெடு” என்பதைத் தொடுங்கள். மீண்டும் பணம் வேண்டாம்.','Sign in with the same Google account and tap “Restore my purchase”. You do not pay again.','उसी Google खाते से साइन इन करके “पुरानी खरीद वापस लाएँ” दबाएँ। दोबारा भुगतान नहीं करना होगा।'],
+q3:['பணத்தைத் திரும்பப் பெறலாமா?','Can I get a refund?','क्या पैसे वापस मिल सकते हैं?'],a3:['Google Play-இல் கேட்கலாம். Google-இன் விதிகளின்படி முடிவு செய்யப்படும்.','You can ask on Google Play. Google’s refund rules apply.','Google Play पर माँग सकते हैं। Google के नियम लागू होंगे।'],
+go1:['முழுத் தொகுப்பை வாங்கு','Get the full pack','पूरा पैक लें'],
+gate1:['பெற்றோருக்கான கேள்வி','A question for grown-ups','बड़ों के लिए सवाल'],
+gate2:['விடை சரியானால் Google Play திறக்கும். அங்கே உறுதி செய்யும் வரை பணம் எடுக்கப்படாது.','With the right answer, Google Play opens. Nothing is charged until you confirm there.','सही जवाब पर Google Play खुलेगा। वहाँ पुष्टि करने तक पैसे नहीं कटेंगे।'],
+topay:['Google Play-இல் பணம் செலுத்து','Pay on Google Play','Google Play पर भुगतान करें'],backp:['பின்செல்','Back','वापस'],
+mine:['இது உங்களுடையது. எல்லாம் திறந்திருக்கிறது!','This is yours. Everything is open!','यह आपका है। सब खुला है!'],
+thanksP:['நன்றி!','Thank you!','धन्यवाद!'],thanks2:['எல்லாக் கதைகளும் பாடங்களும் திறந்துவிட்டன.','Every story and lesson is now open.','सभी कहानियाँ और पाठ खुल गए हैं।'],startP:['தொடங்கலாம்','Let’s start','शुरू करें'],
+seep:['என்ன இருக்கிறது, எப்படிப் பணம் செலுத்துவது','What is inside and how to pay','अंदर क्या है और भुगतान कैसे करें']});
+const PAY={show(step){const h=$('#gate'),test=ST.mode==='test',price=ST.price||(test?'₹149':''),f=FREE,have=ST.owned;
+  const cancel=`<button type="button" class="x2 px" data-c aria-label="${esc(T('close'))}">${ic('x')}</button>`,say='<p role="alert" id="gw"></p>';
+  if(step==='ask'){const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);
+    h.innerHTML=`${cancel}<h1 id="gatet">${esc(T('gate1'))}</h1><p>${esc(T('gate2'))}</p><form><label for="gn">${esc(T('ask'))}: ${a} × ${b} = ?</label><input type="text" inputmode="numeric" id="gn" maxlength="3" autocomplete="off">${say}<button class="go">${esc(test?T('testopen'):T('topay')+(price?' · '+price:''))}</button><button type="button" class="go plain" data-b>${esc(T('backp'))}</button></form>`;
+    h.querySelector('form').onsubmit=e=>{e.preventDefault();if(+$('#gn').value!==a*b){$('#gw').textContent=T('wrong');$('#gn').select();return}
+      if(test){try{localStorage.setItem('kn-test-pack','1')}catch(_){}if(window.Android&&Android.testOwn)Android.testOwn();if(have)PAY.show('thanks');window.storeState({owned:true})}else if(!ST.price)$('#gw').textContent=T('wait');else Android.buy()};
+    h.querySelector('[data-b]').onclick=()=>PAY.show()}
+  else if(step==='thanks'){h.innerHTML=`<div class="pay"><div class="phero art">${svg(SCENES.pari[5](child()))}</div><h1 id="gatet">${esc(T('thanksP'))}</h1><p>${esc(T('thanks2'))}</p><button class="go" data-c>${esc(T('startP'))}</button></div>`;sayTa('நன்றி!')}
+  else{const row=(k,x,y)=>`<tr><th scope="row">${esc(T(k))}</th><td>${x}</td><td>${y}</td></tr>`,pic=(k,a)=>`<li><div class="art">${svg(a)}</div><span>${esc(k)}</span></li>`,n=x=>x[S.lang];
+    h.innerHTML=`${cancel}<div class="pay"><div class="phero art">${svg(SCENES.pari[5](child()))}</div><h1 id="gatet">${esc(T('payh'))}</h1>
+<div class="price">${have?`<b class="own">✓ ${esc(T('mine'))}</b>`:price?`<b>${esc(price)}</b><span>${esc(T('once'))}</span>`:`<span>${esc(T('noprice'))}</span>`}${test?`<small>${esc(T('sample'))}</small>`:''}</div>
+<h2>${esc(T('inside'))}</h2><ul class="peek">${[['annam',3],['kodari',2],['iruttu',3],['kurangu',2]].map(([s,i])=>pic(tr(STORIES.find(z=>z.id===s)).title,SCENES[s][i](child()))).join('')}${['places','people','festivals','fruits'].map(k=>pic(n(DK(k).n),DK(k).cover())).join('')}</ul>
+<table><thead><tr><td></td><th scope="col">${esc(T('freeC'))}</th><th scope="col">${esc(T('fullC'))}</th></tr></thead><tbody>${row('r1',f.story.length,STORIES.length)}${row('r2',f.deck.length,DECKS.length)}${row('r3',f.game.length,GAMES.length)}${row('r4',TRACE.filter(t=>t.free).length,TRACE.length)}${row('r5','–',120)}${row('r6',esc(T('no0')),esc(T('no0')))}</tbody></table>
+<h2>${esc(T('howp'))}</h2><ol class="steps">${['h1','h2','h3'].map(k=>`<li>${esc(T(k))}</li>`).join('')}</ol>
+<h2>${esc(T('qa'))}</h2>${[1,2,3].map(i=>`<details><summary>${esc(T('q'+i))}</summary><p>${esc(T('a'+i))}</p></details>`).join('')}
+${say}${test?'':`<button type="button" class="go plain" data-r>${esc(T('restore'))}</button>`}</div>${have&&!test?'':`<div class="paybar"><button class="go" data-n>${esc(T('go1'))}${price?' · '+esc(price):''}</button></div>`}`;
+    const r=h.querySelector('[data-r]');if(r)r.onclick=()=>Android.restore();const q=h.querySelector('[data-n]');if(q)q.onclick=()=>PAY.show('ask')}
+  h.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>h.close());h.classList.toggle('full',!step);h.scrollTop=0;PAY.at=step||'page';
+  const t=h.querySelector(step==='ask'?'#gn':'h1');if(h.open&&t){t.tabIndex=step==='ask'?0:-1;t.focus({preventScroll:step!=='ask'})}}};
+buy=function(){const h=$('#gate');PAY.show();h.onclose=()=>{const y=$('#main').scrollTop;draw();$('#main').scrollTop=y};if(!h.open)h.showModal();h.scrollTop=0;const t=h.querySelector('h1');t.tabIndex=-1;t.focus({preventScroll:true})};
+window.storeState=j=>{const was=ST.owned,price=ST.price;ST={...ST,...j};const h=$('#gate');
+  if(h.open&&PAY.at){if(ST.owned&&!was)PAY.show('thanks');else if(PAY.at==='page'&&ST.price!==price){const y=h.scrollTop;PAY.show();h.scrollTop=y}}
+  if(j.msg&&$('#gw')){$('#gw').textContent=T(j.msg);$('#gw').scrollIntoView({block:'center'})}
+  if($('#play').hidden&&$('#game').hidden&&!h.open){const y=$('#main').scrollTop;draw();$('#main').scrollTop=y}};
 /* AI stories: off until a parent turns them on. Only the choices below leave the phone, never the child's name. */
 const AI_URL='https://kathai-neram-ai.vercel.app/api/',AI_MONTH=30;
 const AL={kindness:['அன்பு','Kindness','दया'],sharing:['பகிர்தல்','Sharing','बाँटना'],honesty:['நேர்மை','Honesty','ईमानदारी'],courage:['துணிவு','Courage','हिम्मत'],patience:['பொறுமை','Patience','धीरज'],thanks:['நன்றி','Gratitude','आभार'],nature:['இயற்கை','Nature','प्रकृति'],learning:['கற்றல்','Learning','सीखना']};
@@ -1048,7 +1106,7 @@ function draw(){look();
      +sec('g2',sw('auto')+field('speed','speed',[[1,T('v1')],[2,T('v2')]],S.speed,'two'))
      +sec('g3',field('size','size',[1,2,3].map(i=>[i,T('s'+i)]),S.size)+field('theme','theme',[0,1,2].map(i=>[i,T('t'+i)]),S.theme)+sw('hc')+sw('calm'))
      +(AI_LIVE()?sec('ai',sw('ai')+`<p>${esc(T('aid'))}</p>`):'')
-     +(ST.owned?`<p class="row">${esc(T('have'))}</p>`:packTile())+`<details><summary>${esc(T('about'))}</summary><p>${esc(T('aboutd'))}${AI_LIVE()?' '+esc(T('aboutai')):''}</p><p>${esc(T('policy'))} kathai-neram-ai.vercel.app/privacy</p></details>`;
+     +(ST.owned?`<button class="rowb" data-buy><span style="flex:1"><b>✓ ${esc(T('pack'))}</b><small>${esc(T('have'))}</small></span>${ic('next')}</button>`:packTile())+`<details><summary>${esc(T('about'))}</summary><p>${esc(T('aboutd'))}${AI_LIVE()?' '+esc(T('aboutai')):''}</p><p>${esc(T('policy'))} kathai-neram-ai.vercel.app/privacy</p></details>`;
     $('#nm').onchange=e=>{S.name=e.target.value.trim();save()}}
   [['.x','x','close'],['#prev','prev','prev'],['#next','next','next'],['#vid','full','full']].forEach(([s,i,k])=>{$(s).innerHTML=ic(i);$(s).setAttribute('aria-label',T(k))});
 }
