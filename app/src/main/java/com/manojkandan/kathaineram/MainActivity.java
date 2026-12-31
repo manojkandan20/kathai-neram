@@ -3,13 +3,17 @@ package com.manojkandan.kathaineram;
 import android.annotation.SuppressLint;
 import android.Manifest;
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.media.MediaPlayer;
 import android.media.MediaRecorder;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.view.View;
@@ -18,6 +22,8 @@ import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -37,6 +43,8 @@ public class MainActivity extends Activity {
     private MediaPlayer player;
     private String recKey;
     private long recStart;
+    private ValueCallback<Uri[]> picking;
+    private WebView printing;
     /** Space taken by the system bars, as top,right,bottom,left in page pixels. */
     private volatile String insets = "0,0,0,0";
 
@@ -65,6 +73,20 @@ public class MainActivity extends Activity {
         web.getSettings().setDomStorageEnabled(true);
         // The phone's own large-text setting is followed up to 1.3; the app's text size setting goes further.
         web.getSettings().setTextZoom(Math.round(100 * Math.max(1f, Math.min(1.3f, getResources().getConfiguration().fontScale))));
+        // A parent picks one photo with the phone's own picker; the app gets that photo only.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                if (picking != null) picking.onReceiveValue(null);
+                picking = cb;
+                try {
+                    startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 9);
+                } catch (android.content.ActivityNotFoundException e) {
+                    picking = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
         });
@@ -103,6 +125,10 @@ public class MainActivity extends Activity {
         }
         /** The voice needs a moment after launch; the page waits instead of saying there is none. */
         @JavascriptInterface public String voice() { return voiceReady ? "ready" : voiceFailed ? "none" : "loading"; }
+        /** A character's own voice: 1 is the phone's normal pitch. */
+        @JavascriptInterface public void pitch(float p) { if (voiceReady) tts.setPitch(Math.max(.5f, Math.min(2f, p))); }
+        /** Opens Android's print screen, where the book can also be saved as a PDF. */
+        @JavascriptInterface public void print(String html, String title) { runOnUiThread(() -> printBook(html, title)); }
         @JavascriptInterface public void stop() {
             if (voiceReady) tts.stop();
             runOnUiThread(MainActivity.this::endPlay);
@@ -228,6 +254,30 @@ public class MainActivity extends Activity {
         if (m != null) m.release();
     }
 
+    private void printBook(String html, String title) {
+        if (printing != null) printing.destroy();
+        printing = new WebView(this);
+        printing.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
+            @Override public void onPageFinished(WebView v, String url) {
+                if (v != printing || isFinishing()) return;
+                v.setWebViewClient(new WebViewClient());
+                PrintManager pm = getSystemService(PrintManager.class);
+                if (pm != null) pm.print(title, v.createPrintDocumentAdapter(title),
+                        new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4.asLandscape()).build());
+            }
+        });
+        printing.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
+    }
+
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != 9 || picking == null) return;
+        Uri u = result == RESULT_OK && data != null ? data.getData() : null;
+        picking.onReceiveValue(u == null ? null : new Uri[]{u});
+        picking = null;
+    }
+
     private void nightMode(int mode) {
         WindowManager.LayoutParams p = getWindow().getAttributes();
         p.screenBrightness = mode > 0 ? .12f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
@@ -297,6 +347,7 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         if (store != null) store.close();
         if (tts != null) tts.shutdown();
+        if (printing != null) printing.destroy();
         endPlay();
         new File(getCacheDir(), "say.m4a").delete();
         WebView w = web; web = null;
