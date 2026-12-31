@@ -1,9 +1,13 @@
 package com.manojkandan.kathaineram;
 
 import android.annotation.SuppressLint;
+import android.Manifest;
 import android.app.Activity;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.MediaPlayer;
+import android.media.MediaRecorder;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -18,6 +22,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import java.io.File;
 import java.util.Locale;
 
 /** Shows the bundled story page and lends it the phone's Tamil, English and Hindi voices. */
@@ -28,6 +33,10 @@ public class MainActivity extends Activity {
     private volatile boolean voiceReady;
     private volatile boolean voiceFailed;
     private Store store;
+    private MediaRecorder recorder;
+    private MediaPlayer player;
+    private String recKey;
+    private long recStart;
     /** Space taken by the system bars, as top,right,bottom,left in page pixels. */
     private volatile String insets = "0,0,0,0";
 
@@ -54,6 +63,8 @@ public class MainActivity extends Activity {
         }
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        // The phone's own large-text setting is followed up to 1.3; the app's text size setting goes further.
+        web.getSettings().setTextZoom(Math.round(100 * Math.max(1f, Math.min(1.3f, getResources().getConfiguration().fontScale))));
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
         });
@@ -92,7 +103,10 @@ public class MainActivity extends Activity {
         }
         /** The voice needs a moment after launch; the page waits instead of saying there is none. */
         @JavascriptInterface public String voice() { return voiceReady ? "ready" : voiceFailed ? "none" : "loading"; }
-        @JavascriptInterface public void stop() { if (voiceReady) tts.stop(); }
+        @JavascriptInterface public void stop() {
+            if (voiceReady) tts.stop();
+            runOnUiThread(MainActivity.this::endPlay);
+        }
         /** True when TalkBack is on, so the story voice does not start over it. */
         @JavascriptInterface public boolean talkback() {
             AccessibilityManager am = getSystemService(AccessibilityManager.class);
@@ -105,6 +119,132 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void testOwn() { store.testOwn(); }
         @JavascriptInterface public void bars(boolean dark) { runOnUiThread(() -> barColours(dark)); }
         @JavascriptInterface public void video(boolean on) { runOnUiThread(() -> videoMode(on)); }
+        /** Bedtime: 2 dims the screen and keeps it on, 1 stays dim but lets the phone sleep, 0 is normal. */
+        @JavascriptInterface public void night(int mode) { runOnUiThread(() -> nightMode(mode)); }
+
+        /* Voices recorded by the family. They stay in the app's private folder and are never sent anywhere. */
+        @JavascriptInterface public boolean micOk() { return checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED; }
+        @JavascriptInterface public void askMic() { runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7)); }
+        @JavascriptInterface public void rec(String key, int ms) { runOnUiThread(() -> startRec(key, ms)); }
+        @JavascriptInterface public void recStop() { runOnUiThread(() -> endRec(true)); }
+        @JavascriptInterface public boolean recPlay(String key, String id) {
+            File f = voiceFile(key);
+            if (f == null || !f.exists()) return false;
+            runOnUiThread(() -> playRec(f, id));
+            return true;
+        }
+        @JavascriptInterface public String recKeys() {
+            StringBuilder b = new StringBuilder();
+            String[] all = voiceDir().list();
+            if (all != null) for (String n : all) if (n.endsWith(".m4a")) b.append(b.length() > 0 ? "," : "").append(n, 0, n.length() - 4);
+            return b.toString();
+        }
+        @JavascriptInterface public void recDelete(String prefix) {
+            File[] all = voiceDir().listFiles();
+            if (all != null && prefix.matches("[a-z]+-")) for (File f : all) if (f.getName().startsWith(prefix)) f.delete();
+        }
+    }
+
+    private File voiceDir() {
+        File d = new File(getFilesDir(), "voice");
+        d.mkdirs();
+        return d;
+    }
+
+    /** "say" is the child's own try: it is kept only until the app closes. */
+    private File voiceFile(String key) {
+        if (key == null || !key.matches("[a-z0-9-]{1,40}")) return null;
+        return "say".equals(key) ? new File(getCacheDir(), "say.m4a") : new File(voiceDir(), key + ".m4a");
+    }
+
+    private void recState(String state, String key) {
+        if (web != null) web.evaluateJavascript("window.recState&&window.recState('" + state + "','" + key + "')", null);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void startRec(String key, int ms) {
+        if (recorder != null || voiceFile(key) == null) return;
+        if (voiceReady) tts.stop();
+        endPlay();
+        MediaRecorder m = Build.VERSION.SDK_INT >= 31 ? new MediaRecorder(this) : new MediaRecorder();
+        try {
+            m.setAudioSource(MediaRecorder.AudioSource.MIC);
+            m.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+            m.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
+            m.setAudioChannels(1);
+            m.setAudioSamplingRate(44100);
+            m.setAudioEncodingBitRate(64000);
+            m.setMaxDuration(ms);
+            m.setOutputFile(new File(getCacheDir(), "rec.tmp").getPath());
+            m.setOnInfoListener((x, what, extra) -> { if (what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) runOnUiThread(() -> endRec(true)); });
+            m.prepare();
+            m.start();
+            recorder = m;
+            recKey = key;
+            recStart = System.currentTimeMillis();
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            recState("on", key);
+        } catch (Exception e) {
+            m.release();
+            recState("bad", key);
+        }
+    }
+
+    /** The new take replaces the old one only after it was written properly. */
+    private void endRec(boolean keep) {
+        if (recorder == null) return;
+        MediaRecorder m = recorder;
+        recorder = null;
+        boolean ok = keep && System.currentTimeMillis() - recStart > 400;
+        try { m.stop(); } catch (RuntimeException e) { ok = false; }
+        m.release();
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        File tmp = new File(getCacheDir(), "rec.tmp");
+        if (ok) ok = tmp.renameTo(voiceFile(recKey)); else tmp.delete();
+        recState(ok ? "saved" : "bad", recKey);
+    }
+
+    private void playRec(File f, String id) {
+        endPlay();
+        if (voiceReady) tts.stop();
+        MediaPlayer m = new MediaPlayer();
+        try {
+            m.setDataSource(f.getPath());
+            m.setOnCompletionListener(x -> { if (player == x) { endPlay(); spoken(id); } });
+            m.setOnErrorListener((x, a, b) -> { if (player == x) { endPlay(); spoken(id); } return true; });
+            m.prepare();
+            player = m;
+            m.start();
+        } catch (Exception e) {
+            player = null;
+            m.release();
+            spoken(id);
+        }
+    }
+
+    private void endPlay() {
+        MediaPlayer m = player;
+        player = null;
+        if (m != null) m.release();
+    }
+
+    private void nightMode(int mode) {
+        WindowManager.LayoutParams p = getWindow().getAttributes();
+        p.screenBrightness = mode > 0 ? .12f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+        getWindow().setAttributes(p);
+        if (mode == 2) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] got) {
+        super.onRequestPermissionsResult(code, names, got);
+        boolean ok = got.length > 0 && got[0] == PackageManager.PERMISSION_GRANTED;
+        if (code == 7 && web != null) web.evaluateJavascript("window.micResult&&window.micResult(" + ok + ")", null);
+    }
+
+    @Override protected void onPause() {
+        endRec(true);
+        super.onPause();
     }
 
     /** Keeps the clock and battery icons readable on the app's own light or dark colours. */
@@ -157,6 +297,8 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         if (store != null) store.close();
         if (tts != null) tts.shutdown();
+        endPlay();
+        new File(getCacheDir(), "say.m4a").delete();
         WebView w = web; web = null;
         if (w != null) w.destroy();
         super.onDestroy();

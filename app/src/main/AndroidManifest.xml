@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Used only for AI stories, which a parent turns on. The child's name is never sent. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Used only when the family records a story, or a child records a word. Recordings never leave the phone. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher" android:theme="@style/App"
         android:allowBackup="false" android:enableOnBackInvokedCallback="false">
