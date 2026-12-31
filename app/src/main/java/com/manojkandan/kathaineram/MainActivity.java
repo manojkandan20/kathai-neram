@@ -26,6 +26,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private TextToSpeech tts;
     private volatile boolean voiceReady;
+    private volatile boolean voiceFailed;
     private Store store;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -56,9 +57,13 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
 
         tts = new TextToSpeech(this, status -> {
-            if (status != TextToSpeech.SUCCESS) return;
+            if (status != TextToSpeech.SUCCESS) { voiceFailed = true; return; }
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String id) { }
+                @Override public void onRangeStart(String id, int start, int end, int frame) {
+                    if (!id.matches("\\d+")) return;
+                    runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.saying&&window.saying('" + id + "'," + start + ")", null); });
+                }
                 @Override public void onDone(String id) { spoken(id); }
                 @Override public void onError(String id) { spoken(id); }
             });
@@ -79,6 +84,8 @@ public class MainActivity extends Activity {
             tts.setSpeechRate(rate);
             return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS;
         }
+        /** The voice needs a moment after launch; the page waits instead of saying there is none. */
+        @JavascriptInterface public String voice() { return voiceReady ? "ready" : voiceFailed ? "none" : "loading"; }
         @JavascriptInterface public void stop() { if (voiceReady) tts.stop(); }
         /** True when TalkBack is on, so the story voice does not start over it. */
         @JavascriptInterface public boolean talkback() {

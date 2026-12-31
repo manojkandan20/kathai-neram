@@ -12,7 +12,7 @@ body{background:var(--bg);color:var(--ink);font:500 1.0625rem/1.55 "Baloo Thambi
 button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}::placeholder{color:var(--soft);opacity:1}
 :focus-visible{outline:4px solid #1668c7;outline-offset:3px}.dark :focus-visible{outline-color:#8ec5ff}
 [hidden]{display:none!important}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-h1{font-size:clamp(1.75rem,7.4vw,2.6rem);line-height:1.25;font-weight:800;text-wrap:balance}h2{font-size:1.35rem;line-height:1.35;font-weight:700}
+h1{font-size:clamp(1.75rem,7.4vw,2.6rem);line-height:1.25;font-weight:800;text-wrap:balance}.view h2{margin:32px 0 0}h2{font-size:1.35rem;line-height:1.35;font-weight:700}
 svg{display:block}.ic{width:1.6rem;height:1.6rem;fill:currentColor}
 #app{height:100%;display:flex;flex-direction:column}
 #main{flex:1;overflow-y:auto;outline:0;overscroll-behavior:contain}
@@ -80,6 +80,28 @@ progress{flex:1;height:12px;appearance:none;border:0;border-radius:6px;overflow:
 @media (min-width:600px){.mem{grid-template-columns:repeat(4,1fr)}}@media (orientation:landscape) and (max-height:600px){.gart{max-height:44vh;width:auto;margin-inline:auto}.go4{grid-template-columns:repeat(4,1fr)}}
 /* tablets held sideways: show the whole picture, and all four game choices in one row */
 @media (orientation:landscape) and (min-height:601px){#play:not(.video) .stage{width:min(100%,92.4vh);max-height:none;margin-inline:auto;border-radius:0 0 28px 28px}.x{position:fixed}.go4{grid-template-columns:repeat(4,1fr)}.gb{max-width:1080px}.gart{max-width:62vh;margin-inline:auto}}
+/* ---- 1.7: calmer spacing on an 8-point rhythm, larger reading text, clearer next steps ---- */
+.view{padding:24px 20px 40px}.view h2+.grid,.view h2+p{margin-top:12px}.view h1+p{margin-top:8px;line-height:1.5}
+.grid.sm{gap:16px 12px;grid-template-columns:repeat(auto-fill,minmax(min(44%,210px),1fr))}.tile{border-radius:20px;position:relative;box-shadow:0 1px 2px rgba(16,40,36,.14)}.grid.sm .tile svg:not(.ic){aspect-ratio:4/3}.grid.sm .tile div{padding:12px 12px 16px}.grid.sm .tile b{font-size:1.125rem;line-height:1.4}.tile small{margin-top:4px}
+.okb{position:absolute;top:8px;right:8px}.okb i{display:grid;place-items:center;width:30px;height:30px;border-radius:15px;background:#1f7a3a;color:#fff;font-style:normal;font-weight:800;border:2px solid #fff}
+.hero{display:block;position:relative;width:100%;margin-top:16px;border-radius:28px;overflow:hidden;text-align:start;background:#12322d;color:#fff}.hero>svg{width:100%;aspect-ratio:16/9;height:auto}.ht{display:block;padding:14px 92px 18px 20px}.ht small{display:block;font-size:1rem;color:#ffd98a;font-weight:600}.ht b{display:block;font-size:1.45rem;line-height:1.35;font-weight:700}.ht progress{display:block;width:100%;height:8px;margin-top:10px;background:#48645e}.ht progress::-webkit-progress-bar{background:#48645e}.ht progress::-webkit-progress-value{background:#ffd98a}
+.pb{position:absolute;right:16px;bottom:20px;width:60px;height:60px;border-radius:30px;background:#ffd98a;color:#3a2600;display:grid;place-items:center}.pb .ic{width:2rem;height:2rem}
+.rowb,.pack2{display:flex;align-items:center;gap:14px;width:100%;text-align:start;margin-top:16px;padding:14px 16px;min-height:76px;border-radius:22px;background:var(--card);box-shadow:0 1px 2px rgba(16,40,36,.14)}.rowb b,.pack2 b{display:block;font-size:1.15rem;line-height:1.35}.rowb small,.pack2 small{display:block;font-size:1rem;line-height:1.4;color:var(--soft)}.cur{flex:none;width:52px;height:52px;border-radius:16px;background:#b52a25;color:#ffe3c2;display:grid;place-items:center}
+.pack2{margin-top:28px;background:var(--pill);color:var(--pillink)}.pack2 small{color:inherit}.pack2>.ic{flex:none}.pack2>span{flex:1}.pack2 .lock{fill:currentColor;width:1.7rem;height:1.7rem;margin:0}.go .lock{fill:currentColor;margin-inline-end:8px;width:1.3rem;height:1.3rem;display:inline-block;vertical-align:-3px}.hc .rowb,.hc .pack2,.hc .card{border:2px solid var(--line)}
+.find{margin-top:28px}
+.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-20px;padding:4px 20px 8px;scrollbar-width:none}.rail::-webkit-scrollbar{display:none}.rail .pick{flex:0 0 116px;scroll-snap-align:center}.pick span{font-size:1.0625rem;overflow-wrap:anywhere}
+#make fieldset{margin-top:20px}.stick{position:sticky;bottom:0;margin:24px -20px -40px;padding:12px 20px 16px;background:linear-gradient(transparent,var(--bg) 18%);z-index:1}.stick .go{margin:0}#make.view{padding-bottom:40px}
+.card{background:var(--card);border-radius:24px;padding:20px 16px 20px;margin-top:20px;box-shadow:0 1px 2px rgba(16,40,36,.14)}.card h2{margin:0}.card fieldset{margin-top:16px}.card .row{padding:8px 0;margin-top:8px;border:0;border-radius:0}.card>p{color:var(--soft);margin-top:4px}
+.txt{padding:20px 24px;font-size:clamp(1.5rem,7.1vw,2.25rem);line-height:1.55}.txt>div{margin:0 0 auto}.txt>div.c{margin:auto 0}.txt .ask{font-size:1.2rem;margin-top:20px;padding:14px 18px}.txt small{margin-top:16px}.txt .m{font-size:1.25rem}
+.say .now{background:var(--pill);color:var(--pillink);border-radius:8px;box-shadow:0 0 0 4px var(--pill)}.video .say .now{color:#3a2600}
+.ends{margin-top:20px}.ends .go{margin-top:12px;font-size:1.2rem;min-height:60px}.video .ends{display:none}
+.ctl{padding:12px 20px 20px;gap:12px}.ctl button{min-height:64px;min-width:64px}.bar{padding:4px 24px}
+@media (orientation:portrait) and (max-width:599px){#play:not(.video) .stage{aspect-ratio:3/2}}
+@media (min-width:600px){.hero{display:grid;grid-template-columns:55% 1fr;align-items:center}.hero>svg{aspect-ratio:16/9}.ht{padding:24px 24px 90px 28px}.ht b{font-size:1.9rem}.stick{position:static;background:none}.rail{flex-wrap:wrap;margin-inline:0;padding-inline:0}.rail .pick{flex-basis:140px}}
+@media (min-width:900px){#set{columns:1}.txt{font-size:2.1rem;text-align:center}}
+#play.fin .ctl{display:none}#play.fin .bar{padding-bottom:20px}.ends .go small{display:block;font-size:1rem;font-weight:600;margin:0;color:inherit}
+.grid.sm{grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr))}@media (min-width:600px){.grid.sm{grid-template-columns:repeat(auto-fill,minmax(13rem,1fr))}}
+.rail .pick span{justify-content:flex-start}.rail .pick span svg{flex:none}
 </style></head><body>
 <div id="app"><nav id="nav"></nav>
 <main id="main" tabindex="-1">
@@ -552,7 +574,7 @@ function buy(from){const h=$('#gate'),a=6+Math.floor(Math.random()*4),b=6+Math.f
     if(test){try{localStorage.setItem('kn-test-pack','1')}catch(e){}if(window.Android&&Android.testOwn)Android.testOwn();window.storeState({owned:true})}else if(!ST.price)$('#gw').textContent=T('wait');else Android.buy()};
   h.querySelector('[data-c]').onclick=()=>h.close();const r=h.querySelector('[data-r]');if(r)r.onclick=()=>Android.restore();
   h.onclose=()=>{const y=$('#main').scrollTop;draw();$('#main').scrollTop=y};h.showModal()}
-const packTile=()=>ST.owned?'':`<button class="tile show pack" data-buy>${svg(SCENES.yathum[5](child()))}<div><b>${esc(T('pack'))}${ST.price?' · '+esc(ST.price):''}</b><small>${esc(T('p1'))}. ${esc(T('p3'))}.</small></div></button>`;
+const packTile=()=>ST.owned?'':`<button class="pack2" data-buy>${LOCK}<span><b>${esc(T('pack'))}${ST.price?' · '+esc(ST.price):''}</b><small>${esc(T('p1'))}. ${esc(T('p3'))}.</small></span>${ic('next')}</button>`;
 /* Version 1.6: four more stories and four more rhymes */
 const dove=()=>crow().replaceAll('#2f333d','#f4f1ea').replaceAll('#23262e','#ddd6c8').replaceAll('#454a57','#e4ddd0').replaceAll('#6b6f7a','#e8a04a').replaceAll('#5a4a3a','#d3736b').replace("rx=\"6\" ry=\"7\" fill=\"#fff\"","rx=\"6\" ry=\"7\" fill=\"#cfc8b8\"");
 const stream=P('M0 720 Q500 690 900 740 T1600 720 V900 H0Z','#58b0c6')+L('M160 790 h120 M620 830 h150 M1180 800 h130 M420 760 h70','#c8ebee',7);
@@ -650,7 +672,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* ---- words of the interface: [Tamil, English, Hindi] ---- */
 const U={app:['கதை நேரம்','Story Time','कहानी समय'],stories:['கதைகள்','Stories','कहानियाँ'],make:['உருவாக்கு','Create','बनाओ'],learn:['தமிழ்','Tamil','तमिल'],set:['அமைப்பு','Settings','सेटिंग'],
-hi:['{n}, இன்று என்ன கதை?','{n}, which story today?','{n}, आज कौन-सी कहानी?'],show:['பொம்மை அரங்கு','Toy theatre','खिलौना थिएटर'],showd:['எல்லாக் கதைகளும் பாடல்களும் ஒன்றன்பின் ஒன்றாக','Every story and rhyme, one after another','सारी कहानियाँ और बालगीत, एक के बाद एक'],
+hi:['{n}, இன்று என்ன கதை?','{n}, which story today?','{n}, आज कौन-सी कहानी?'],show:['பொம்மை அரங்கு','Toy theatre','खिलौना थिएटर'],showd:['கதைகளும் பாடல்களும் தொடர்ந்து','Stories and rhymes, non-stop','कहानियाँ और बालगीत, लगातार'],
 find:['என்ன கற்றுக்கொடுக்க வேண்டும்?','What would you like to teach?','क्या सिखाना चाहते हैं?'],findp:['பகிர்தல்','Sharing','बाँटना'],none:['இதற்கு இன்னும் கதை இல்லை. ‘உருவாக்கு’ பகுதியில் ஒன்று செய்யலாம்.','No story for that yet. You can make one in Create.','इसके लिए अभी कहानी नहीं है। ‘बनाओ’ में एक बना सकते हैं।'],
 maket:['புதிய கதை செய்வோம்','Make a new story','नई कहानी बनाएँ'],maked:['மூன்றைத் தேர்ந்தெடுங்கள். 120 கதைகள் செய்யலாம்.','Pick three things. There are 120 stories to make.','तीन चीज़ें चुनें। 120 कहानियाँ बन सकती हैं।'],where:['எங்கே?','Where?','कहाँ?'],who:['யார் நண்பர்?','Who is the friend?','दोस्त कौन?'],what:['அதற்கு என்ன ஆச்சு?','What is wrong?','उसे क्या हुआ?'],tell:['கதை சொல்','Tell the story','कहानी सुनाओ'],
 learnt:['தமிழ் உலகம்','World of Tamil','तमिल की दुनिया'],learnd:['தொட்டுக் கேளுங்கள், சேர்ந்து சொல்லுங்கள்','Listen, then say it together','सुनो, फिर साथ बोलो'],
@@ -659,14 +681,14 @@ speed:['குரல் வேகம்','Voice speed','आवाज़ की �
 about:['மூலங்களும் தனியுரிமையும்','Sources and privacy','स्रोत और निजता'],aboutd:['சங்க இலக்கியம், தொல்காப்பியம், ஆத்திசூடி, திருக்குறள் ஆகியவற்றிலிருந்து சில பகுதிகள். பாடல்களும் விடுகதைகளும் இந்தச் செயலிக்காக எழுதப்பட்டவை. குழந்தையின் பெயர் இந்தக் கருவியிலேயே இருக்கும்.','Parts come from Sangam poetry, Tolkappiyam, Aathichoodi and Thirukkural. The rhymes and riddles were written for this app. The child’s name stays on this device.','कुछ भाग संगम काव्य, तोल्काप्पियम, आत्तिचूडि और तिरुक्कुरल से हैं। बालगीत और पहेलियाँ इसी ऐप के लिए लिखी गई हैं। बच्चे का नाम इसी डिवाइस पर रहता है।'],aboutai:['பெற்றோர் தொடங்கினால் மட்டுமே AI கதைகள் இயங்கும்; அப்போது இடம், விலங்கு, பாடம், மொழி மட்டுமே அனுப்பப்படும்.','AI stories are off until a parent turns them on; then only the place, animal, lesson and language are sent.','AI कहानियाँ तभी चलती हैं जब माता-पिता चालू करें; तब सिर्फ़ जगह, जानवर, सीख और भाषा भेजी जाती है।'],policy:['தனியுரிமைக் கொள்கை:','Privacy policy:','निजता नीति:'],
 hello:['வணக்கம்!','Vanakkam!','वणक्कम!'],hellod:['உங்கள் குழந்தை கதையில் வருவார். பெயரைச் சொல்லுங்கள்.','Your child will be in every story. What is their name?','आपका बच्चा हर कहानी में होगा। उसका नाम बताइए।'],start:['தொடங்கு','Start','शुरू करें'],
 close:['மூடு','Close','बंद करें'],prev:['முந்தைய பக்கம்','Previous page','पिछला पन्ना'],next:['அடுத்த பக்கம்','Next page','अगला पन्ना'],pause:['நிறுத்து','Pause','रोकें'],hear:['கேள்','Listen','सुनें'],full:['முழுத்திரை','Full screen','पूरी स्क्रीन'],novoice:['இந்தக் கருவியில் இந்த மொழிக் குரல் இல்லை. நீங்களே படித்துக் காட்டுங்கள்.','This device has no voice for this language. Please read it aloud yourself.','इस डिवाइस पर इस भाषा की आवाज़ नहीं है। कृपया खुद पढ़कर सुनाएँ।'],answer:['விடை பார்','Show the answer','जवाब देखो'],talk:['பேசுவோம்: ','Let’s talk: ','बात करें: ']};
-Object.assign(U,AU,GU);
+Object.assign(U,AU,GU,{today:['இன்றைய கதை','Today’s story','आज की कहानी'],cont:['தொடர்ந்து கேள்','Keep listening','आगे सुनो'],all:['எல்லாக் கதைகளும்','All stories','सभी कहानियाँ'],freeS:['இலவசக் கதைகள்','Free stories','मुफ़्त कहानियाँ'],moreS:['முழுத் தொகுப்பில் மேலும்','More in the full pack','पूरे पैक में और'],heard:['கேட்டது','Heard','सुनी हुई'],nexts:['அடுத்த கதை','Next story','अगली कहानी'],againS:['மீண்டும் கேள்','Hear it again','फिर सुनो'],homeS:['கதைகளுக்குத் திரும்பு','Back to stories','कहानियों पर लौटें'],basics:['அடிப்படை','First steps','शुरुआत'],wealth:['தமிழ்ச் செல்வம்','Treasures of Tamil','तमिल का खज़ाना'],g1:['குழந்தை','Child','बच्चा'],g2:['படித்துக் காட்டுதல்','Reading aloud','पढ़कर सुनाना'],g3:['தோற்றம்','Appearance','रूप'],clear:['அழி','Clear','मिटाएँ'],who2:['சிறுமியா, சிறுவனா?','Girl or boy?','लड़की या लड़का?']});
 const LG=['ta','en','hi'],LN=['தமிழ்','English','हिन्दी'];
-const P0={lang:0,name:'',girl:1,size:1,theme:0,speed:1,auto:1,hc:0,calm:0,seen:0,ai:0};let S={...P0};
+const P0={lang:0,name:'',girl:1,size:1,theme:0,speed:1,auto:1,hc:0,calm:0,seen:0,ai:0,done:[],last:null};let S={...P0};
 try{S={...P0,...JSON.parse(localStorage.getItem('kn')||'{}')}}catch(e){}
 if(!S.seen&&window.Android&&Android.talkback&&Android.talkback())S.auto=0; /* the screen reader and the story voice should not talk over each other */
 const save=()=>{try{localStorage.setItem('kn',JSON.stringify(S))}catch(e){}};
 const T=k=>U[k][S.lang],child=()=>S.girl?'girl':'boy',nm=()=>S.name||['நிலா','Nila','नीला'][S.lang],LC=()=>LG[S.lang];
-const I={stories:'M4 4h7a2 2 0 0 1 1 .5A2 2 0 0 1 13 4h7v15h-7l-1 1-1-1H4zm2 2v11h5V6zm7 0v11h5V6z',make:'M14.5 3 21 9.500 9.500 21H3v-6.500zM15 6 5 15.500V19h3.500L18 9z',learn:'M12 3 1 9l11 6 9-4.900V17h2V9zM5 13.200V17l7 4 7-4v-3.800l-7 3.800z',set:'M10 2h4l.6 2.700 1.700 1 2.600-.9 2 3.500-2 1.800v2l2 1.800-2 3.500-2.600-.9-1.700 1L14 21h-4l-.6-2.700-1.700-1-2.600.9-2-3.500 2-1.800v-2l-2-1.800 2-3.500 2.600.9 1.700-1zm2 6.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z',prev:'M16 5 6 12l10 7z',next:'m8 5 10 7-10 7z',play:'M7 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',x:'m6 4 6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z',full:'M3 5h18v14H3zm2 2v10h14V7z'};
+const I={stories:'M4 4h7a2 2 0 0 1 1 .5A2 2 0 0 1 13 4h7v15h-7l-1 1-1-1H4zm2 2v11h5V6zm7 0v11h5V6z',make:'M14.5 3 21 9.500 9.500 21H3v-6.500zM15 6 5 15.500V19h3.500L18 9z',learn:'M12 3 1 9l11 6 9-4.900V17h2V9zM5 13.200V17l7 4 7-4v-3.800l-7 3.800z',set:'M10 2h4l.6 2.700 1.700 1 2.600-.9 2 3.500-2 1.800v2l2 1.800-2 3.500-2.600-.9-1.700 1L14 21h-4l-.6-2.700-1.700-1-2.600.9-2-3.500 2-1.800v-2l-2-1.800 2-3.500 2.600.9 1.700-1zm2 6.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z',prev:'M16 5 6 12l10 7z',next:'m8 5 10 7-10 7z',play:'M7 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',x:'m6 4 6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z',full:'M3 5h18v14H3zm2 2v10h14V7z',curt:'M2 3h20v3H2zM3 7h7c0 6-2 9-6 11v3H3zM21 7h-7c0 6 2 9 6 11v3h1zM7 19h10v2H7z'};
 const ic=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="${I[k]}"/></svg>`;
 const TABS=['stories','make','learn','set'];let tab='stories',mk={l:'mullai',f:'calf',p:'lost'};
 const tr=s=>S.lang?{...s,...TR[s.id][LC()]}:s;
@@ -674,24 +696,39 @@ const mq=window.matchMedia?matchMedia('(prefers-color-scheme:dark)'):{matches:fa
 function look(){const r=document.documentElement;r.lang=LC();r.className=[(S.theme===2||(!S.theme&&mq.matches))&&'dark',S.hc&&'hc',S.calm&&'calm'].filter(Boolean).join(' ');r.style.setProperty('--fs',[1,1,1.2,1.4][S.size]);document.title=T('app');
   if(window.Android&&Android.bars)Android.bars(r.classList.contains('dark'))}
 mq.addEventListener&&mq.addEventListener('change',look);
-const tile=(a,b,s,at,c='')=>`<button class="tile ${c}" ${at}>${svg(a)}<div><b>${c==='lk'?`<svg class="ic lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2h2v12H4V10zm3 0h6V8a3 3 0 0 0-6 0z"/></svg><span class="vh">${esc(T('locked'))}: </span>`:''}${esc(b)}</b><small>${esc(s)}</small></div></button>`;
+const tile=(a,b,s,at,c='')=>`<button class="tile ${c}" ${at}>${svg(a)}<div><b>${c.includes('lk')?`<svg class="ic lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V8a6 6 0 0 1 12 0v2h2v12H4V10zm3 0h6V8a3 3 0 0 0-6 0z"/></svg><span class="vh">${esc(T('locked'))}: </span>`:''}${esc(b)}</b>${c.includes('ok')?`<span class="okb"><i aria-hidden="true">✓</i><span class="vh">${esc(T('heard'))}</span></span>`:''}<small>${esc(s)}</small></div></button>`;
 const picks=(name,opts,val,c='')=>`<div class="picks ${c}">${opts.map(([v,l,a])=>`<label class="pick"><input type="radio" name="${name}" value="${v}" ${String(v)===String(val)?'checked':''}><span>${a?svg(a):''}${esc(l)}</span></label>`).join('')}</div>`;
 const field=(k,name,opts,val,c)=>`<fieldset><legend>${esc(T(k))}</legend>${picks(name,opts,val,c)}</fieldset>`;
 function draw(){look();
   $('#nav').setAttribute('aria-label',['முதன்மைப் பட்டி','Main menu','मुख्य मेन्यू'][S.lang]);
   $('#nav').innerHTML=TABS.map(t=>`<button data-tab="${t}" ${t===tab?'aria-current="page"':''}><i>${ic(t)}</i>${esc(T(t))}</button>`).join('');
   TABS.forEach(t=>$('#'+t).hidden=t!==tab);
-  if(tab==='stories'){$('#stories').innerHTML=`<h1>${esc(T('hi').replace('{n}',nm()))}</h1>${tile(SCENES.pari[5](child()),T('show'),T('showd'),'data-show','show')}
-    <div class="find"><label for="q">${esc(T('find'))}</label><input type="search" id="q" maxlength="60" autocomplete="off" placeholder="${esc(T('findp'))}"></div><p id="none" role="status"></p><div class="grid" id="list"></div>`;list('');$('#q').oninput=e=>list(e.target.value)}
-  if(tab==='make'){$('#make').innerHTML=`<h1>${esc(T('maket'))}</h1><p>${esc(T('maked'))}</p>`+field('where','l',Object.keys(MK.l).map(k=>[k,MK.l[k][S.lang],madeScene({l:k,f:'deer',p:'lost'},0,child()).replace(/<g transform="translate\((480|1050)[\s\S]*$/,'')]),mk.l)+field('who','f',Object.keys(MK.f).map(k=>[k,MK.f[k][S.lang],land('mullai','mullaiDay')+animals[k](800,790,2.3)]),mk.f)+field('what','p',Object.keys(MK.p).map(k=>[k,MK.p[k][S.lang]]),mk.p,'two')+packTile()+`<button class="go" data-make>${esc(T('tell'))}</button>`+aiPart()}
-  if(tab==='learn')$('#learn').innerHTML=`<h1>${esc(T('learnt'))}</h1><p>${esc(T('learnd'))}</p>${packTile()}<h2 style="margin-top:24px">${esc(T('games'))}</h2><div class="grid sm">${GAMES.map(x=>tile(x.cover(),x.n[S.lang],x.d[S.lang],`data-game="${x.id}"`,locked('game',x.id)?'lk':'')).join('')}</div><h2 style="margin-top:28px">${esc(T('lessons'))}</h2><div class="grid sm">${DECKS.map(d=>tile(d.cover(),d.n[S.lang],d.d[S.lang],`data-deck="${d.id}"`,locked('deck',d.id)?'lk':'')).join('')}${tile(SCENES.piranthu[2](child()),tr(STORIES[0]).title,['வரலாறு','History','इतिहास'][S.lang],'data-story="piranthu"')}</div>`;
-  if(tab==='set'){const sw=k=>`<label class="row">${esc(T(k))}<input type="checkbox" role="switch" name="${k}" ${S[k]?'checked':''}></label>`;
-    $('#set').innerHTML=`<h1>${esc(T('set'))}</h1><fieldset><legend>${esc(T('name'))}</legend><input type="text" id="nm" maxlength="20" autocomplete="off" aria-label="${esc(T('name'))}" value="${esc(S.name)}" placeholder="${esc(nm())}"></fieldset>`+field('child','girl',[[1,T('girl')],[0,T('boy')]],S.girl,'two')+field('lang','lang',LN.map((l,i)=>[i,l]),S.lang)+field('size','size',[1,2,3].map(i=>[i,T('s'+i)]),S.size)+field('theme','theme',[0,1,2].map(i=>[i,T('t'+i)]),S.theme)+field('speed','speed',[[1,T('v1')],[2,T('v2')]],S.speed,'two')+`<div style="margin-top:22px">${sw('auto')}${sw('hc')}${sw('calm')}${AI_LIVE()?sw('ai')+`<p style="padding:6px 16px 0">${esc(T('aid'))}</p>`:''}</div>${ST.owned?`<p class="row">${esc(T('have'))}</p>`:packTile()}<details><summary>${esc(T('about'))}</summary><p>${esc(T('aboutd'))}${AI_LIVE()?' '+esc(T('aboutai')):''}</p><p>${esc(T('policy'))} kathai-neram-ai.vercel.app/privacy</p></details>`;
+  if(tab==='stories'){const L=S.last&&STORIES.find(x=>x.id===S.last.id&&!locked('story',x.id)),fr=STORIES.filter(x=>!locked('story',x.id)),d=L||fr[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%fr.length],t=tr(d),pg=L?S.last.pg:0;
+    $('#stories').innerHTML=`<h1>${esc(T('hi').replace('{n}',nm()))}</h1>
+    <button class="hero" data-story="${d.id}" ${L?'data-at="'+pg+'"':''}>${svg(SCENES[d.id][L?Math.min(pg,5):COVER(d.id)](child()))}<span class="ht"><small>${esc(T(L?'cont':'today'))}</small><b>${esc(t.title)}</b>${L?`<progress value="${pg+1}" max="7" aria-label="${pg+1} / 7"></progress>`:''}</span><i class="pb">${ic('play')}</i></button>
+    <button class="rowb" data-show><span class="cur">${ic('curt')}</span><span><b>${esc(T('show'))}</b><small>${esc(T('showd'))}</small></span></button>
+    <div class="find"><label for="q">${esc(T('find'))}</label><input type="search" id="q" maxlength="60" autocomplete="off" enterkeyhint="search" placeholder="${esc(T('findp'))}"></div><p id="none" role="status"></p><div id="list"></div>`;list('');$('#q').oninput=e=>list(e.target.value)}
+  if(tab==='make'){const place=k=>land(k,k==='kurinji'?'kurinjiClear':k==='mullai'?'mullaiDay':undefined)+(k==='neytal'?Tree('palm',420,760,1.3):k==='palai'?Tree('dry',480,750,1.4):k==='marutam'?Tree('marutam',480,740,1.2):k==='mullai'?Tree('mullai',480,740,1.3):'');
+    $('#make').innerHTML=`<h1>${esc(T('maket'))}</h1><p>${esc(T('maked'))}</p>`+field('where','l',Object.keys(MK.l).map(k=>[k,MK.l[k][S.lang],place(k)]),mk.l,'rail')+field('who','f',Object.keys(MK.f).map(k=>[k,MK.f[k][S.lang],land('mullai','mullaiDay')+animals[k](800,790,2.3)]),mk.f,'rail')+field('what','p',Object.keys(MK.p).map(k=>[k,MK.p[k][S.lang]]),mk.p,'two')+aiPart()+`<div class="stick"><button class="go" data-make>${locked('make')?LOCK:''}${esc(T('tell'))}</button></div>`;
+    $$('#make .rail').forEach(x=>{const c=x.querySelector(':checked').closest('label');x.scrollLeft=c.offsetLeft-x.clientWidth/2+c.offsetWidth/2})}
+  if(tab==='learn'){const dk=ids=>`<div class="grid sm">${ids.map(id=>{if(id==='piranthu')return tile(SCENES.piranthu[2](child()),tr(STORIES[0]).title,['வரலாறு','History','इतिहास'][S.lang],'data-story="piranthu"');const d=DECKS.find(x=>x.id===id);return tile(d.cover(),d.n[S.lang],d.d[S.lang],`data-deck="${d.id}"`,locked('deck',d.id)?'lk':'')}).join('')}</div>`;
+    $('#learn').innerHTML=`<h1>${esc(T('learnt'))}</h1><p>${esc(T('learnd'))}</p><h2>${esc(T('basics'))}</h2>${dk(['letters','numbers','animals','songs','colours','family','days'])}<h2>${esc(T('games'))}</h2><div class="grid sm">${GAMES.map(x=>tile(x.cover(),x.n[S.lang],x.d[S.lang],`data-game="${x.id}"`,locked('game',x.id)?'lk':'')).join('')}</div>${packTile()}<h2>${esc(T('wealth'))}</h2>${dk(['piranthu','aathi','kural','proverbs','riddles','lands'])}`}
+  if(tab==='set'){const sw=k=>`<label class="row">${esc(T(k))}<input type="checkbox" role="switch" name="${k}" ${S[k]?'checked':''}></label>`,sec=(k,b)=>`<section class="card"><h2>${esc(T(k))}</h2>${b}</section>`;
+    $('#set').innerHTML=`<h1>${esc(T('set'))}</h1>`+sec('g1',`<fieldset><legend>${esc(T('name'))}</legend><input type="text" id="nm" maxlength="20" autocomplete="off" aria-label="${esc(T('name'))}" value="${esc(S.name)}" placeholder="${esc(nm())}"></fieldset>`+field('who2','girl',[[1,T('girl')],[0,T('boy')]],S.girl,'two')+field('lang','lang',LN.map((l,i)=>[i,l]),S.lang))
+     +sec('g2',sw('auto')+field('speed','speed',[[1,T('v1')],[2,T('v2')]],S.speed,'two'))
+     +sec('g3',field('size','size',[1,2,3].map(i=>[i,T('s'+i)]),S.size)+field('theme','theme',[0,1,2].map(i=>[i,T('t'+i)]),S.theme)+sw('hc')+sw('calm'))
+     +(AI_LIVE()?sec('ai',sw('ai')+`<p>${esc(T('aid'))}</p>`):'')
+     +(ST.owned?`<p class="row">${esc(T('have'))}</p>`:packTile())+`<details><summary>${esc(T('about'))}</summary><p>${esc(T('aboutd'))}${AI_LIVE()?' '+esc(T('aboutai')):''}</p><p>${esc(T('policy'))} kathai-neram-ai.vercel.app/privacy</p></details>`;
     $('#nm').onchange=e=>{S.name=e.target.value.trim();save()}}
   [['.x','x','close'],['#prev','prev','prev'],['#next','next','next'],['#vid','full','full']].forEach(([s,i,k])=>{$(s).innerHTML=ic(i);$(s).setAttribute('aria-label',T(k))});
 }
+const COVER=id=>({piranthu:2,marabu:1,vadai:2,thaagam:4,pura:2,nilaa:4,singam:4,muyal:5}[id]??5);
+const LOCK='<svg class="ic lock" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M6 10V8a6 6 0 0 1 12 0v2h2v12H4V10zm3 0h6V8a3 3 0 0 0-6 0z"/></svg>';
 function list(q){let a=STORIES;q=q.trim().toLowerCase();if(q){a=STORIES.filter(s=>[s.lesson,s.title,...['en','hi'].flatMap(l=>[TR[s.id][l].lesson,TR[s.id][l].title])].some(x=>x.toLowerCase().includes(q)));const m=matchLesson(q);if(m&&!a.includes(m))a=[m,...a]}
-  $('#none').textContent=a.length?'':T('none');$('#list').innerHTML=a.map(s=>{const t=tr(s);return tile(SCENES[s.id][s.id==='piranthu'?2:s.id==='marabu'?1:5](child()),t.title,t.lesson,`data-story="${s.id}"`,locked('story',s.id)?'lk':'')}).join('')}
+  $('#none').textContent=a.length?'':T('none');
+  const card=s=>{const t=tr(s);return tile(SCENES[s.id][COVER(s.id)](child()),t.title,t.lesson,`data-story="${s.id}"`,(locked('story',s.id)?'lk ':'')+(S.done.includes(s.id)?'ok':''))},grid=x=>`<div class="grid sm">${x.map(card).join('')}</div>`;
+  if(q||ST.owned){$('#list').innerHTML=(q?'':`<h2>${esc(T('all'))}</h2>`)+grid(a);return}
+  $('#list').innerHTML=`<h2>${esc(T('freeS'))}</h2>${grid(a.filter(s=>!locked('story',s.id)))}${packTile()}<h2>${esc(T('moreS'))}</h2>${grid(a.filter(s=>locked('story',s.id)))}`}
 function go(t,focus){tab=t;draw();$('#main').scrollTop=0;if(focus)$('#main').focus()}
 document.addEventListener('change',e=>{const n=e.target.name;if(!n)return;
   if(n in mk){mk[n]=e.target.value;return}if(n==='les'){aiL=e.target.value;return}
@@ -700,53 +737,60 @@ document.addEventListener('change',e=>{const n=e.target.name;if(!n)return;
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab)go(d.tab);else if('buy' in d||(d.story&&locked('story',d.story))||(d.deck&&locked('deck',d.deck))||(d.game&&locked('game',d.game))||(('make' in d||'ai' in d)&&locked('make')))buy(b);
   else if('gx' in d){closeGame();if(history.state&&history.state.p)try{history.back()}catch(e){}}else if('gs' in d)sayTa(GM.r[GM.i].say);else if(d.go)pick1(b);else if(d.gp)flip(+d.gp);else if(d.game){if(GM)closeGame();play2(d.game,b)}
-  else if(d.story)open(storyCards(STORIES.find(s=>s.id===d.story)),b);else if(d.deck)open(deckCards(DECKS.find(x=>x.id===d.deck)),b);
+  else if(d.story){open(storyCards(STORIES.find(s=>s.id===d.story)),b,false,+d.at||0)}else if(d.deck)open(deckCards(DECKS.find(x=>x.id===d.deck)),b);
   else if('make' in d)open(madeCards(),b);else if('ai' in d)aiWrite(b);else if(d.aid)open(aiCards(aiS.list.find(s=>s.id===d.aid)),b);else if('show' in d)theatre(b)});
 
 /* ---- every story, rhyme and lesson becomes a list of cards for one player ---- */
 const fl=t=>fill(t,nm(),!!S.girl);
-function storyCards(s){const t=tr(s),c=child(),l=LC();return {auto:1,cards:t.pages.map((p,i)=>({art:()=>SCENES[s.id][i](c),h:i?'':t.title,t:fl(p),l})).concat({art:()=>SCENES[s.id][5](c),h:t.title,t:t.moral,l,src:t.src,ask:T('talk')+TR[s.id].q[S.lang]})}}
+function storyCards(s){const t=tr(s),c=child(),l=LC();return {auto:1,id:s.id,cards:t.pages.map((p,i)=>({art:()=>SCENES[s.id][i](c),h:i?'':t.title,t:fl(p),l})).concat({art:()=>SCENES[s.id][5](c),h:t.title,t:t.moral,l,src:t.src,ask:T('talk')+TR[s.id].q[S.lang]})}}
 function madeCards(){const m={...mk},t=makeStory(m,S.lang),c=child(),l=LC();return {auto:1,cards:t.pages.map((p,i)=>({art:()=>madeScene(m,i,c),h:i?'':fl(t.title),t:fl(p),l})).concat({art:()=>madeScene(m,5,c),h:fl(t.title),t:t.moral,l})}}
 function deckCards(d){return {auto:d.auto,cards:d.cards.map(c=>({...c,l:'ta',m:c.m[S.lang]}))}}
 function theatre(b){const q=[];STORIES.filter(s=>!locked('story',s.id)).forEach((s,i)=>{q.push(storyCards(s));const sg=deckCards(DECKS[2]).cards[i];if(sg)q.push({auto:1,cards:[sg]})});open({auto:1,cards:q.flatMap(x=>x.cards)},b,true)}
 let D=null,pg=0,playing=false,timer=0,turn=0,back=null;
 const push=()=>{try{history.pushState({p:1},'')}catch(e){}};
-function open(d,from,th){D=d;pg=0;back=from;playing=!!S.auto;$('#app').inert=true;$('#play').hidden=false;$('#play').classList.toggle('show2',!!th);push();if(th){playing=true;video(true)}show();$('.txt').focus()}
+function open(d,from,th,at){D=d;pg=at||0;back=from;playing=!!S.auto;$('#app').inert=true;$('#play').hidden=false;$('#play').classList.toggle('show2',!!th);push();if(th){playing=true;video(true)}show();$('.txt').focus()}
 function show(){
   stop();const c=D.cards[pg],last=pg===D.cards.length-1;
   $('.art').innerHTML=svg((c.shown?c.ans.art:c.art)());
   const d=document.createElement('div'),add=(tag,t,cl,l)=>{const e=document.createElement(tag);e.textContent=t;if(cl)e.className=cl;if(l)e.lang=l;d.append(e);return e};
   if(c.big){d.className='c';add('div',c.big,'big','ta')}if(c.h)add('h2',c.h,'',c.l);
-  add('div',c.shown?c.ans.t:c.t,'',c.l);const m=c.shown?c.ans.m[S.lang]:c.m;if(m)add('small',m,'m',LC());
+  {const e=add('div','','say',c.l),tx=c.shown?c.ans.t:c.t;let at=0;tx.split(/(\s+)/).forEach(w=>{if(/\S/.test(w)){const x=document.createElement('span');x.dataset.a=at;x.textContent=w;e.append(x)}else e.append(w);at+=w.length})}const m=c.shown?c.ans.m[S.lang]:c.m;if(m)add('small',m,'m',LC());
   if(c.ans&&!c.shown)add('button',T('answer'),'ask').onclick=()=>{c.shown=1;show();$('.txt').focus()};
-  if(c.ask)add('p',c.ask,'ask');if(c.src)add('small',c.src);if(c.rep)add('button',T('rep'),'ask').onclick=()=>aiReport(c.rep);
+  if(c.ask)add('p',c.ask,'ask');if(last&&D.auto&&!$('#play').classList.contains('show2')){const nx=D.id&&(()=>{const f=STORIES.filter(s=>!locked('story',s.id)),i=f.findIndex(s=>s.id===D.id);return f[(i+1)%f.length]})();const w=document.createElement('div');w.className='ends';
+    const eb=(t,k,fn)=>{const e=document.createElement('button');e.className='go'+k;if(Array.isArray(t)){const m=document.createElement('small');m.textContent=t[0];e.append(m,t[1])}else e.textContent=t;e.onclick=fn;w.append(e)};if(nx)eb([T('nexts'),tr(nx).title],'',()=>{stop();D=storyCards(nx);pg=0;playing=!!S.auto;show();$('.txt').focus()});eb(T('againS'),' plain',()=>{pg=0;playing=true;show()});d.append(w)}
+  if(D.id){if(last){if(!S.done.includes(D.id))S.done=[...S.done,D.id];S.last=null}else if(pg)S.last={id:D.id,pg};save()}
+  if(c.src)add('small',c.src);if(c.rep)add('button',T('rep'),'ask').onclick=()=>aiReport(c.rep);
   $('.txt').replaceChildren(d);$('.txt').scrollTop=0;
-  const n=D.cards.length;$('.dots').innerHTML=n>20?'':D.cards.map((_,i)=>`<i class="${i<=pg?'on':''}"></i>`).join('');$('.count').textContent=`${pg+1} / ${n}`;
+  $('#play').classList.toggle('fin',last&&!!D.auto&&!$('#play').classList.contains('video'));const n=D.cards.length;$('.dots').innerHTML=n>20?'':D.cards.map((_,i)=>`<i class="${i<=pg?'on':''}"></i>`).join('');$('.count').textContent=`${pg+1} / ${n}`;
   $('#prev').disabled=!pg;$('#next').disabled=last;btn();if(playing)speak();
 }
 function btn(){$('#pp').innerHTML=ic(playing?'pause':'play');$('#pp').setAttribute('aria-label',T(playing?'pause':'hear'))}
 /* ---- voice: the phone's own voices in the app, the browser's in the preview ---- */
-const words=()=>{const c=D.cards[pg];return c.shown?c.ans.t:c.say||(c.h&&(pg===0||c.big)?c.h+'. ':'')+c.t.replace(/\n/g,', ')};
+const words=()=>{const c=D.cards[pg];return c.shown?c.ans.t:c.say||(c.h&&(pg===0||c.big)?c.h+'. ':'')+c.t.replace(/\n/g,',')};
+const pre=()=>{const c=D.cards[pg];return c.shown||c.say?0:words().length-c.t.length};
+window.saying=(id,a)=>{if(!D||Number(id)!==turn||D.cards[pg].say)return;a-=pre();let on=null;$$('.say span').forEach(x=>{x.classList.remove('now');if(+x.dataset.a<=a)on=x});if(on&&a>=0)on.classList.add('now')};
 let voices=[];const ss=window.speechSynthesis;if(ss){const lv=()=>voices=ss.getVoices();lv();ss.addEventListener&&ss.addEventListener('voiceschanged',lv)}
 function speak(){const c=D.cards[pg],t=words(),my=++turn,r=S.speed===2?1:.8;$('.note').hidden=true;
-  if(window.Android){if(Android.speak(t,String(my),c.l,r))return}
-  else if(ss){const v=voices.find(v=>v.lang.toLowerCase().startsWith(c.l)&&(c.l!=='en'||/in/i.test(v.lang)))||voices.find(v=>v.lang.toLowerCase().startsWith(c.l));if(v){const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=r;u.onend=()=>spoken(String(my));u.onerror=()=>silent(t,my);ss.speak(u);return}}
+  if(window.Android){if(Android.voice&&Android.voice()==='loading'&&(speak.n=(speak.n||0)+1)<20){timer=setTimeout(()=>{if(my===turn)speak()},250);return}speak.n=0;if(Android.speak(t,String(my),c.l,r))return}
+  else if(ss){const v=voices.find(v=>v.lang.toLowerCase().startsWith(c.l)&&(c.l!=='en'||/in/i.test(v.lang)))||voices.find(v=>v.lang.toLowerCase().startsWith(c.l));if(v){const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=r;u.onboundary=e=>saying(String(my),e.charIndex);u.onend=()=>spoken(String(my));u.onerror=()=>silent(t,my);ss.speak(u);return}}
   silent(t,my)}
 function silent(t,my){if(my!==turn)return;$('.note').textContent=T('novoice');$('.note').hidden=false;timer=setTimeout(()=>spoken(String(my)),2500+t.length*75)}
-window.spoken=id=>{if(!D||Number(id)!==turn||!playing)return;if(!D.auto){playing=false;btn();return}timer=setTimeout(()=>{if(pg<D.cards.length-1){pg++;show()}else{playing=false;btn()}},700)};
+window.spoken=id=>{if(!D||Number(id)!==turn||!playing)return;$$('.say .now').forEach(x=>x.classList.remove('now'));if(!D.auto){playing=false;btn();return}timer=setTimeout(()=>{if(pg<D.cards.length-1){pg++;show()}else{playing=false;btn()}},700)};
 function stop(){turn++;clearTimeout(timer);if(window.Android)Android.stop();else if(ss)ss.cancel()}
 $('#pp').onclick=()=>{playing=!playing;if(playing){if(D.auto&&pg===D.cards.length-1&&pg){pg=0;show()}else{btn();speak()}}else{stop();btn()}};
 const step=n=>{const p=pg+n;if(p<0||p>=D.cards.length)return;pg=p;if(!D.auto&&S.auto)playing=true;show()};
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
 document.addEventListener('keydown',e=>{if($('#play').hidden)return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='Escape')$('.x').click()});
-function video(on){$('#play').classList.toggle('video',on);if(window.Android)Android.video(on)}
+/* swipe a page left or right, as in other Android readers */
+{let x0=null,y0=0;const P=$('#play');P.addEventListener('pointerdown',e=>{x0=e.target.closest('button')?null:e.clientX;y0=e.clientY});P.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.8)step(dx<0?1:-1)});P.addEventListener('pointercancel',()=>x0=null)}
+function video(on){if(on)$('#play').classList.remove('fin');$('#play').classList.toggle('video',on);if(window.Android)Android.video(on)}
 $('#vid').onclick=()=>{video(true);if(D.auto)pg=0;playing=true;show()};
 function close(){const p=$('#play');
   if($('#gate').open){$('#gate').close();return true}
   if($('#hello').open)return false;
   if(closeGame())return true;
   if(p.classList.contains('video')){video(false);if(!p.classList.contains('show2'))return true}
-  if(!p.hidden){playing=false;stop();p.hidden=true;p.classList.remove('show2');$('#app').inert=false;if(back&&back.isConnected)back.focus();return true}
+  if(!p.hidden){playing=false;stop();p.hidden=true;p.classList.remove('show2');$('#app').inert=false;const y=$('#main').scrollTop,k=back&&back.dataset&&(back.dataset.story||back.dataset.deck);draw();$('#main').scrollTop=y;const bk=k&&$(`#${tab} [data-story="${k}"],#${tab} [data-deck="${k}"]`)||$('#main');bk.focus({preventScroll:true});return true}
   return false}
 $('.x').onclick=()=>{close();if($('#play').hidden&&history.state&&history.state.p)try{history.back()}catch(e){}};
 window.onpopstate=()=>{if(closeGame())return;if(!$('#play').hidden){close();if(!$('#play').hidden)push()}};
