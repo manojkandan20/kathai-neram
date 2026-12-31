@@ -127,6 +127,8 @@ dialog.full{height:96%;max-height:96%}dialog .px{position:absolute;right:16px;to
 .lets{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.lets button{min-width:76px;min-height:76px;padding:0 12px;border-radius:22px;background:var(--pill);color:var(--pillink);font-size:2.1rem;font-weight:800}.lets button:disabled{opacity:.25}.lets .oops{animation:oops .35s}@keyframes oops{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}.calm .lets .oops{animation:none}.sp .hear{margin:0 auto}
 .sp .art svg{animation:none}.slots.full b{border:3px solid #2c8a45}.lets{gap:10px}.lets button{min-width:0;flex:0 1 76px;padding:0 4px}
 @media (orientation:landscape) and (max-height:520px){.sp{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);column-gap:22px;align-items:center;align-content:start}.sp .gart{grid-row:1/6;max-height:calc(100dvh - 110px)}.sp>*:not(.gart){grid-column:2;margin-block:4px}.slots b{height:58px}.lets button{min-height:60px}}
+.lets{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,76px)}@media (orientation:landscape) and (max-height:520px){.sp .gart{width:100%;max-height:none;margin:0;aspect-ratio:16/9;align-self:start}}
+.lets button{font-size:min(2.1rem,10.5vw)}.slots b{font-size:min(2.1rem,10.5vw)}
 </style></head><body>
 <div id="app"><nav id="nav"></nav>
 <main id="main" tabindex="-1">
