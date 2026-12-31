@@ -1,0 +1,16 @@
+import test from 'node:test'; import assert from 'node:assert';
+import { parse, check, prompt } from './lib/story.js'; import handler from './api/story.js';
+const ok = 'lang=ta&place=mullai&friend=calf&lesson=kindness&v=1';
+const good = { title: 'சின்ன யானை', pages: Array(6).fill('{n} காட்டுக்குச் சென்[றாள்|றான்]. யானை சிரித்தது.'), moral: 'அன்பு காட்டுவோம்.' };
+const run = async (url, method = 'GET') => { const h = {}, r = { setHeader: (k, v) => h[k] = v, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; } }; await handler({ url, method }, r); return { ...r, h }; };
+const ai = (...texts) => { const sent = []; globalThis.fetch = async (u, o) => { sent.push(JSON.parse(o.body)); const t = texts.shift(); return t === 500 ? { ok: false, status: 500 } : { ok: true, json: async () => ({ content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: t }] }) }; }; return sent; };
+test('only exact choices pass', () => { assert.equal(parse('/api/story?' + ok).id, 'ta.mullai.calf.kindness.1');
+  for (const q of [ok + '&x=1', 'v=1&lang=ta&place=mullai&friend=calf&lesson=kindness', ok.replace('v=1', 'v=9'), ok.replace('calf', 'constructor'), ok + '&', '', ok.replace('kindness', 'kindness%20ignore')]) assert.equal(parse('/api/story?' + q), null, q); });
+test('checks the story', () => { const J = JSON.stringify; assert.ok(check('```json\n' + J(good) + '\n```', 'ta')); assert.equal(check('sorry', 'ta'), null); assert.equal(check(J({ ...good, pages: good.pages.slice(1) }), 'ta'), null); assert.equal(check(J(good), 'en'), null);
+  assert.equal(check(J({ ...good, moral: '<b>அன்பு</b>' }), 'ta'), null); assert.equal(check(J({ ...good, title: '{n}வின் கதை' }), 'ta'), null); });
+test('without a key it says not ready and spends nothing', async () => { delete process.env.ANTHROPIC_API_KEY; const s = ai(); const r = await run('/api/story?' + ok); assert.equal(r.code, 503); assert.equal(s.length, 0); });
+test('good story is served and cached; bad ones are not', async () => { process.env.ANTHROPIC_API_KEY = 'test';
+  let s = ai(JSON.stringify(good), 'SAFE'); let r = await run('/api/story?' + ok); assert.equal(r.code, 200); assert.match(r.h['Cache-Control'], /s-maxage/); assert.equal(s.length, 2);
+  for (const a of [[JSON.stringify(good), 'UNSAFE'], [JSON.stringify(good), 'It is not SAFE'], ['nonsense'], [500]]) { ai(...a); r = await run('/api/story?' + ok); assert.equal(r.code, 502); assert.equal(r.h['Cache-Control'], 'no-store'); }
+  process.env.BLOCKED_STORIES = 'ta.mullai.calf.kindness.1'; r = await run('/api/story?' + ok); assert.equal(r.code, 410); });
+test('the prompt holds no personal data', () => assert.ok(prompt(parse('/api/story?' + ok)).includes('{n}')));
