@@ -102,6 +102,8 @@ progress{flex:1;height:12px;appearance:none;border:0;border-radius:6px;overflow:
 #play.fin .ctl{display:none}#play.fin .bar{padding-bottom:20px}.ends .go small{display:block;font-size:1rem;font-weight:600;margin:0;color:inherit}
 .grid.sm{grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr))}@media (min-width:600px){.grid.sm{grid-template-columns:repeat(auto-fill,minmax(13rem,1fr))}}
 .rail .pick span{justify-content:flex-start}.rail .pick span svg{flex:none}
+#play:not(.video) .verse{font-size:.74em;line-height:1.7}#play:not(.video) .verse h2{font-size:1.3em}
+#play:not(.video) .verse{line-height:1.6}@media (max-height:720px) and (max-width:599px){#play:not(.video) .txt{font-size:clamp(1.3rem,5.9vw,2rem);line-height:1.45;padding:12px 20px}#play:not(.video) .verse{font-size:.82em;line-height:1.45}#play:not(.video) .txt .m{font-size:1.1rem;margin-top:8px}}
 </style></head><body>
 <div id="app"><nav id="nav"></nav>
 <main id="main" tabindex="-1">
@@ -753,7 +755,7 @@ function show(){
   stop();const c=D.cards[pg],last=pg===D.cards.length-1;
   $('.art').innerHTML=svg((c.shown?c.ans.art:c.art)());
   const d=document.createElement('div'),add=(tag,t,cl,l)=>{const e=document.createElement(tag);e.textContent=t;if(cl)e.className=cl;if(l)e.lang=l;d.append(e);return e};
-  if(c.big){d.className='c';add('div',c.big,'big','ta')}if(c.h)add('h2',c.h,'',c.l);
+  if(!c.big&&/\n/.test(c.t||''))d.className='verse';if(c.big){d.className='c';add('div',c.big,'big','ta')}if(c.h)add('h2',c.h,'',c.l);
   {const e=add('div','','say',c.l),tx=c.shown?c.ans.t:c.t;let at=0;tx.split(/(\s+)/).forEach(w=>{if(/\S/.test(w)){const x=document.createElement('span');x.dataset.a=at;x.textContent=w;e.append(x)}else e.append(w);at+=w.length})}const m=c.shown?c.ans.m[S.lang]:c.m;if(m)add('small',m,'m',LC());
   if(c.ans&&!c.shown)add('button',T('answer'),'ask').onclick=()=>{c.shown=1;show();$('.txt').focus()};
   if(c.ask)add('p',c.ask,'ask');if(last&&D.auto&&!$('#play').classList.contains('show2')){const nx=D.id&&(()=>{const f=STORIES.filter(s=>!locked('story',s.id)),i=f.findIndex(s=>s.id===D.id);return f[(i+1)%f.length]})();const w=document.createElement('div');w.className='ends';
@@ -768,7 +770,7 @@ function btn(){$('#pp').innerHTML=ic(playing?'pause':'play');$('#pp').setAttribu
 /* ---- voice: the phone's own voices in the app, the browser's in the preview ---- */
 const words=()=>{const c=D.cards[pg];return c.shown?c.ans.t:c.say||(c.h&&(pg===0||c.big)?c.h+'. ':'')+c.t.replace(/\n/g,',')};
 const pre=()=>{const c=D.cards[pg];return c.shown||c.say?0:words().length-c.t.length};
-window.saying=(id,a)=>{if(!D||Number(id)!==turn||D.cards[pg].say)return;a-=pre();let on=null;$$('.say span').forEach(x=>{x.classList.remove('now');if(+x.dataset.a<=a)on=x});if(on&&a>=0)on.classList.add('now')};
+window.saying=(id,a)=>{if(!D||Number(id)!==turn||D.cards[pg].say)return;a-=pre();let on=null;$$('.say span').forEach(x=>{x.classList.remove('now');if(+x.dataset.a<=a)on=x});if(on&&a>=0){on.classList.add('now');const b=$('.txt'),r=on.getBoundingClientRect(),q=b.getBoundingClientRect();if(r.bottom>q.bottom-8||r.top<q.top)b.scrollTop+=r.top-q.top-24}};
 let voices=[];const ss=window.speechSynthesis;if(ss){const lv=()=>voices=ss.getVoices();lv();ss.addEventListener&&ss.addEventListener('voiceschanged',lv)}
 function speak(){const c=D.cards[pg],t=words(),my=++turn,r=S.speed===2?1:.8;$('.note').hidden=true;
   if(window.Android){if(Android.voice&&Android.voice()==='loading'&&(speak.n=(speak.n||0)+1)<20){timer=setTimeout(()=>{if(my===turn)speak()},250);return}speak.n=0;if(Android.speak(t,String(my),c.l,r))return}
