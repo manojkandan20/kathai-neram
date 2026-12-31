@@ -45,6 +45,8 @@ public class MainActivity extends Activity {
     private long recStart;
     private ValueCallback<Uri[]> picking;
     private WebView printing;
+    private int dailyHour = -1;
+    private String dailyTitle = "", dailyText = "";
     /** Space taken by the system bars, as top,right,bottom,left in page pixels. */
     private volatile String insets = "0,0,0,0";
 
@@ -125,6 +127,8 @@ public class MainActivity extends Activity {
         }
         /** The voice needs a moment after launch; the page waits instead of saying there is none. */
         @JavascriptInterface public String voice() { return voiceReady ? "ready" : voiceFailed ? "none" : "loading"; }
+        /** A daily reminder at this hour, or none when the hour is below zero. */
+        @JavascriptInterface public void daily(int hour, String title, String text) { runOnUiThread(() -> askDaily(hour, title, text)); }
         /** A character's own voice: 1 is the phone's normal pitch. */
         @JavascriptInterface public void pitch(float p) { if (voiceReady) tts.setPitch(Math.max(.5f, Math.min(2f, p))); }
         /** Opens Android's print screen, where the book can also be saved as a PDF. */
@@ -254,6 +258,21 @@ public class MainActivity extends Activity {
         if (m != null) m.release();
     }
 
+    private void askDaily(int hour, String title, String text) {
+        if (hour < 0) { Daily.set(this, -1, "", ""); return; }
+        dailyHour = hour;
+        dailyTitle = title;
+        dailyText = text;
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 8);
+        else dailyDone(true);
+    }
+
+    private void dailyDone(boolean ok) {
+        if (ok) Daily.set(this, dailyHour, dailyTitle, dailyText);
+        if (web != null) web.evaluateJavascript("window.dailyResult&&window.dailyResult(" + ok + "," + dailyHour + ")", null);
+    }
+
     private void printBook(String html, String title) {
         if (printing != null) printing.destroy();
         printing = new WebView(this);
@@ -289,6 +308,7 @@ public class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] got) {
         super.onRequestPermissionsResult(code, names, got);
         boolean ok = got.length > 0 && got[0] == PackageManager.PERMISSION_GRANTED;
+        if (code == 8) dailyDone(ok);
         if (code == 7 && web != null) web.evaluateJavascript("window.micResult&&window.micResult(" + ok + ")", null);
     }
 
