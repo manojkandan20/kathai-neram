@@ -15,4 +15,4 @@ The app uses the phone's own text-to-speech. If a phone has no Tamil or Hindi vo
 - `app/src/main/assets/index.html`: all stories, pictures and screens
 - `MainActivity.java`: the Tamil voice and video mode
 
-Works offline and asks for no permissions. The child's name stays on the phone.
+Everything except AI stories works offline. AI stories are off until a parent turns them on in Settings; see `ai-server/README.md`. The child's name stays on the phone.

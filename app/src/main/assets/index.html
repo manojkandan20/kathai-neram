@@ -68,6 +68,7 @@ dialog{margin:auto auto 0;width:min(100%,560px);max-width:none;max-height:92%;ov
 .art .sway{animation:sway 5s ease-in-out infinite}.art .bob{animation:bob 2.6s ease-in-out infinite}.art .drift{animation:drift 14s ease-in-out infinite}.art .shiver{animation:shiver .3s linear infinite}.art .rain{animation:rain 1.6s linear infinite}.art .glow{animation:glow 1.8s ease-in-out infinite}.art .wave,.art .float{animation:wave 6s ease-in-out infinite}.art .blink{animation:blink 4s infinite;transform-box:fill-box;transform-origin:center}.art .roll{animation:roll 1.6s ease-out}
 .calm *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ai{margin-top:36px;padding-top:26px;border-top:2px solid var(--line)}.ai p,dialog p{margin-top:4px;color:var(--soft)}#aim:not(:empty){margin-top:14px;color:var(--ink);font-weight:700}.go:disabled{opacity:.6}.go.plain{background:none;color:var(--ink);border:2px solid var(--line);margin-top:12px}#gw{color:var(--act);font-weight:700}
 </style></head><body>
 <div id="app"><nav id="nav"></nav>
 <main id="main" tabindex="-1">
@@ -77,6 +78,7 @@ dialog{margin:auto auto 0;width:min(100%,560px);max-width:none;max-height:92%;ov
 <div class="txt" tabindex="-1"></div><p class="note" role="status" hidden></p>
 <div class="bar"><div class="dots" aria-hidden="true"></div><span class="count"></span></div>
 <div class="ctl"><button id="prev"></button><button id="pp" class="main"></button><button id="next"></button><button id="vid"></button></div></section>
+<dialog id="gate" aria-labelledby="gatet"></dialog>
 <dialog id="hello" aria-labelledby="hellot"></dialog>
 <script>/* Original cut-paper scenes. Stage is 1600 x 900, figures stand with their feet at (0,0). */
 const g=(x,y,s,c,k='',f=0)=>`<g transform="translate(${x} ${y}) scale(${f?-s:s} ${s})"><g class="${k}">${c}</g></g>`;
@@ -474,6 +476,42 @@ DECKS[2].cards.push(
 {h:'யானை வருது',art:()=>land('marutam')+bank+g(860,820,1.7,elephant(),'bob')+Fig(330,825,1.3,{t:'girl',arm:'up'}),t:'யானை யானை வருது பார்\nஅசைந்து அசைந்து வருது பார்\nதும்பிக் கையைத் தூக்குது பார்\nதண்ணீர் வாரித் தெளிக்குது பார்',m:['','Look, the elephant is coming, swaying along! It lifts its trunk and sprays water everywhere.','देखो, हाथी आया, झूमता-झूमता आया! सूँड उठाई और पानी छिड़काया।']},
 {h:'நண்டு நடை',art:()=>land('neytal')+g(820,825,2.4,crab(),'bob'),t:'நண்டு நண்டு நடக்குது\nபக்கம் பக்கம் நகருது\nஅலை வந்து தொட்டதும்\nவளைக்குள் ஓடி ஒளியுது',m:['','The crab is walking, side to side. When a wave touches it, it runs into its hole to hide!','केकड़ा चलता है, तिरछा-तिरछा। लहर छूते ही बिल में छिप जाता है!']},
 {h:'நன்றி சொல்வோம்',art:()=>kids('mullai','morning'),t:'காலை வந்த சூரியனே நன்றி\nகனிகள் தந்த மரங்களே நன்றி\nகதைகள் சொன்ன பாட்டிக்கு நன்றி\nகைகள் கோர்த்த நண்பர்க்கு நன்றி',m:['','Thank you, morning sun. Thank you, trees, for fruit. Thank you, Grandma, for stories. Thank you, friends, for holding hands.','सुबह के सूरज को धन्यवाद, फल देने वाले पेड़ों को धन्यवाद। कहानी सुनाने वाली दादी को धन्यवाद, हाथ थामने वाले दोस्तों को धन्यवाद।']});
+/* AI stories: off until a parent turns them on. Only the choices below leave the phone, never the child's name. */
+const AI_URL='https://kathai-neram-ai.vercel.app/api/',AI_MONTH=30;
+const AL={kindness:['அன்பு','Kindness','दया'],sharing:['பகிர்தல்','Sharing','बाँटना'],honesty:['நேர்மை','Honesty','ईमानदारी'],courage:['துணிவு','Courage','हिम्मत'],patience:['பொறுமை','Patience','धीरज'],thanks:['நன்றி','Gratitude','आभार'],nature:['இயற்கை','Nature','प्रकृति'],learning:['கற்றல்','Learning','सीखना']};
+const AU={ai:['AI கதைகள்','AI stories','AI कहानियाँ'],aid:['இணையம் தேவை. இடம், விலங்கு, பாடம், மொழி மட்டுமே அனுப்பப்படும். குழந்தையின் பெயர் அனுப்பப்படாது.','Needs internet. Only the place, animal, lesson and language are sent, never the child’s name.','इंटरनेट चाहिए। सिर्फ़ जगह, जानवर, सीख और भाषा भेजी जाती है, बच्चे का नाम नहीं।'],
+gate:['பெற்றோருக்கு மட்டும்','For parents','सिर्फ़ माता-पिता के लिए'],gated:['AI கதைகளைத் தொடங்க விடையை எழுதுங்கள்.','To turn on AI stories, type the answer.','AI कहानियाँ चालू करने के लिए जवाब लिखें।'],ok:['சரி','OK','ठीक है'],cancel:['வேண்டாம்','Cancel','रहने दें'],wrong:['விடை சரியில்லை. மீண்டும் முயலுங்கள்.','That is not right. Please try again.','जवाब सही नहीं है। फिर कोशिश करें।'],
+aiw:['AI-யுடன் புதிய கதை','A brand-new story with AI','AI के साथ नई कहानी'],aiwd:['மேலே இடத்தையும் நண்பரையும் தேர்ந்தெடுங்கள். இங்கே பாடத்தைத் தேர்ந்தெடுங்கள்.','Pick the place and friend above, and the lesson here.','ऊपर जगह और दोस्त चुनें, और यहाँ सीख।'],les:['பாடம்','Lesson','सीख'],write:['AI கதை எழுது','Write an AI story','AI कहानी लिखो'],busy:['கதை எழுதுகிறது… ஒரு நிமிடம் ஆகலாம்.','Writing your story… this can take a minute.','कहानी लिखी जा रही है… एक मिनट लग सकता है।'],
+notready:['AI கதைகள் இன்னும் தயாராகவில்லை. மேலே உள்ள கதைகளை இப்போதே கேட்கலாம்.','AI stories are not ready yet. The stories above work now.','AI कहानियाँ अभी तैयार नहीं हैं। ऊपर की कहानियाँ अभी चलती हैं।'],again:['கதை கிடைக்கவில்லை. மீண்டும் முயலுங்கள்.','No story this time. Please try again.','कहानी नहीं मिली। फिर कोशिश करें।'],offline:['இணையம் இல்லை. இணைத்த பிறகு முயலுங்கள்.','No internet. Connect and try again.','इंटरनेट नहीं है। जोड़कर फिर कोशिश करें।'],limit:['இந்த மாதத்துக்கான 30 AI கதைகள் முடிந்தன.','You have used this month’s 30 AI stories.','इस महीने की 30 AI कहानियाँ पूरी हो गईं।'],
+saved:['சேமித்த AI கதைகள்','Saved AI stories','सहेजी AI कहानियाँ'],by:['AI எழுதிய கதை. பெற்றோர் முதலில் படித்துப் பார்ப்பது நல்லது.','Written by AI. It is best for a parent to read it first.','AI की लिखी कहानी। पहले माता-पिता पढ़ लें तो अच्छा है।'],rep:['இந்தக் கதை சரியில்லை எனத் தெரிவி','Report this story','इस कहानी की शिकायत करें'],repd:['நன்றி. கதை நீக்கப்பட்டது, தகவல் அனுப்பப்பட்டது.','Thank you. The story was removed and reported.','धन्यवाद। कहानी हटा दी गई और सूचना भेज दी गई।'],repx:['கதை நீக்கப்பட்டது. தகவலை அனுப்ப முடியவில்லை.','The story was removed, but the report could not be sent.','कहानी हटा दी गई, पर सूचना नहीं भेजी जा सकी।']};
+let aiS={list:[],gone:[],m:'',n:0},aiBusy=false,aiMsg='',aiL='kindness';
+try{aiS={...aiS,...JSON.parse(localStorage.getItem('kn-ai')||'{}')}}catch(e){}
+const aiSave=()=>{try{localStorage.setItem('kn-ai',JSON.stringify(aiS))}catch(e){}};
+const aiOk=s=>s&&typeof s.title==='string'&&typeof s.moral==='string'&&Array.isArray(s.pages)&&s.pages.length===6&&s.pages.every(p=>typeof p==='string');
+function aiPart(){if(!S.ai)return '';const mine=aiS.list.filter(s=>s.id.startsWith(LC()+'.'));
+  return `<div class="ai"><h2>${esc(T('aiw'))}</h2><p>${esc(T('aiwd'))}</p>`+field('les','les',Object.keys(AL).map(k=>[k,AL[k][S.lang]]),aiL)+`<button class="go" data-ai ${aiBusy?'disabled aria-busy="true"':''}>${esc(T('write'))}</button><p role="status" id="aim">${esc(aiMsg&&T(aiMsg))}</p></div>`
+  +(mine.length?`<h2 style="margin-top:28px">${esc(T('saved'))}</h2><div class="grid">${mine.map(s=>{const [,l,f,k]=s.id.split('.');return tile(madeScene({l,f,p:'none'},0,child()),fl(s.title),AL[k][S.lang],`data-aid="${s.id}"`)}).join('')}</div>`:'')}
+function aiCards(s){const [lg,l,f]=s.id.split('.'),m={l,f,p:'none'},c=child();
+  return {auto:1,cards:s.pages.map((p,i)=>({art:()=>madeScene(m,i,c),h:i?'':fl(s.title),t:fl(p),l:lg})).concat({art:()=>madeScene(m,5,c),h:fl(s.title),t:fl(s.moral),l:lg,src:T('by'),rep:s.id})}}
+const aiSay=k=>{aiMsg=k;const e=$('#aim');if(e)e.textContent=k?T(k):''};
+async function aiWrite(btn){if(aiBusy)return;const base=[LC(),mk.l,mk.f,aiL].join('.'),mon=new Date().toLocaleDateString('en-CA').slice(0,7);
+  if(aiS.m!==mon){aiS.m=mon;aiS.n=0}
+  const free=[1,2,3].filter(v=>!aiS.list.some(s=>s.id===base+'.'+v)&&!aiS.gone.includes(base+'.'+v));
+  if(!free.length){const o=aiS.list.find(s=>s.id.startsWith(base+'.'));if(o)open(aiCards(o),btn);else aiSay('again');return}
+  if(aiS.n>=AI_MONTH)return aiSay('limit');
+  aiBusy=true;btn.disabled=true;aiSay('busy');let done='again',story=null;const v=free[Math.floor(Math.random()*free.length)],lang=LC();
+  try{const c=new AbortController(),t=setTimeout(()=>c.abort(),65000),r=await fetch(`${AI_URL}story?lang=${lang}&place=${mk.l}&friend=${mk.f}&lesson=${aiL}&v=${v}`,{signal:c.signal,credentials:'omit'});
+    if(r.ok){const s=await r.json();if(aiOk(s)&&s.id===base+'.'+v){story={id:s.id,title:s.title,pages:s.pages,moral:s.moral};done=''}}else if(r.status===503)done='notready';clearTimeout(t)}
+  catch(e){done=navigator.onLine===false||e.name==='TypeError'?'offline':'again'}
+  aiBusy=false;if(story){aiS.n++;aiS.list=[story,...aiS.list].slice(0,40);aiSave()}
+  aiMsg=done;if(tab==='make'&&$('#play').hidden){const y=$('#main').scrollTop;draw();$('#main').scrollTop=y;const b=$('[data-ai]');if(story&&LC()===lang)open(aiCards(story),b);else if(b)b.focus()}}
+async function aiReport(id){aiS.list=aiS.list.filter(s=>s.id!==id);aiS.gone=[...aiS.gone,id].slice(-300);aiSave();$('.x').click();draw();$('#main').scrollTop=0;
+  let ok=false;try{ok=(await fetch(AI_URL+'report?id='+encodeURIComponent(id),{method:'POST',credentials:'omit'})).ok}catch(e){}aiSay(ok?'repd':'repx');const e=$('#aim');if(e)e.scrollIntoView({block:'center'})}
+/* a small sum keeps young children from turning AI on */
+function gate(){const h=$('#gate'),a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);
+  h.innerHTML=`<h1 id="gatet">${esc(T('gate'))}</h1><p>${esc(T('gated'))}</p><p>${esc(T('aid'))}</p><form><label for="gn" style="margin-top:18px;font-size:1.5rem">${a} × ${b} = ?</label><input type="text" inputmode="numeric" id="gn" maxlength="3" autocomplete="off"><p role="alert" id="gw"></p><button class="go">${esc(T('ok'))}</button><button type="button" class="go plain">${esc(T('cancel'))}</button></form>`;
+  h.querySelector('form').onsubmit=e=>{e.preventDefault();if(+$('#gn').value===a*b){S.ai=1;save();h.close()}else{$('#gw').textContent=T('wrong');$('#gn').select()}};
+  h.querySelector('.plain').onclick=()=>h.close();h.onclose=()=>{const y=$('#main').scrollTop;draw();$('#main').scrollTop=y;const s=$('#set [name=ai]');if(s)s.focus()};h.showModal()}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* ---- words of the interface: [Tamil, English, Hindi] ---- */
@@ -484,11 +522,12 @@ maket:['புதிய கதை செய்வோம்','Make a new story','
 learnt:['தமிழ் உலகம்','World of Tamil','तमिल की दुनिया'],learnd:['தொட்டுக் கேளுங்கள், சேர்ந்து சொல்லுங்கள்','Listen, then say it together','सुनो, फिर साथ बोलो'],
 child:['குழந்தை','Child','बच्चा'],name:['குழந்தையின் பெயர்','Child’s name','बच्चे का नाम'],girl:['சிறுமி','Girl','लड़की'],boy:['சிறுவன்','Boy','लड़का'],lang:['மொழி','Language','भाषा'],size:['எழுத்து அளவு','Text size','अक्षर का आकार'],s1:['இயல்பு','Normal','सामान्य'],s2:['பெரிது','Large','बड़ा'],s3:['மிகப் பெரிது','Largest','सबसे बड़ा'],theme:['நிறம்','Colours','रंग'],t0:['ஃபோன் போல','Same as phone','फ़ोन जैसा'],t1:['வெளிச்சம்','Light','उजला'],t2:['இருள்','Dark','गहरा'],
 speed:['குரல் வேகம்','Voice speed','आवाज़ की गति'],v1:['மெதுவாக','Slow','धीमी'],v2:['இயல்பு','Normal','सामान्य'],auto:['தானாகப் படித்துக் காட்டு','Read aloud automatically','अपने आप पढ़कर सुनाओ'],hc:['அதிகத் தெளிவு நிறங்கள்','High contrast','ज़्यादा साफ़ रंग'],calm:['அசைவை நிறுத்து','Stop movement','हलचल बंद करो'],
-about:['மூலங்களும் தனியுரிமையும்','Sources and privacy','स्रोत और निजता'],aboutd:['சங்க இலக்கியம், தொல்காப்பியம், ஆத்திசூடி, திருக்குறள் ஆகியவற்றிலிருந்து சில பகுதிகள். பாடல்களும் விடுகதைகளும் இந்தச் செயலிக்காக எழுதப்பட்டவை. குழந்தையின் பெயர் இந்தக் கருவியிலேயே இருக்கும்.','Parts come from Sangam poetry, Tolkappiyam, Aathichoodi and Thirukkural. The rhymes and riddles were written for this app. The child’s name stays on this device.','कुछ भाग संगम काव्य, तोल्काप्पियम, आत्तिचूडि और तिरुक्कुरल से हैं। बालगीत और पहेलियाँ इसी ऐप के लिए लिखी गई हैं। बच्चे का नाम इसी डिवाइस पर रहता है।'],
+about:['மூலங்களும் தனியுரிமையும்','Sources and privacy','स्रोत और निजता'],aboutd:['சங்க இலக்கியம், தொல்காப்பியம், ஆத்திசூடி, திருக்குறள் ஆகியவற்றிலிருந்து சில பகுதிகள். பாடல்களும் விடுகதைகளும் இந்தச் செயலிக்காக எழுதப்பட்டவை. குழந்தையின் பெயர் இந்தக் கருவியிலேயே இருக்கும். பெற்றோர் தொடங்கினால் மட்டுமே AI கதைகள் இயங்கும்; அப்போது இடம், விலங்கு, பாடம், மொழி மட்டுமே அனுப்பப்படும்.','Parts come from Sangam poetry, Tolkappiyam, Aathichoodi and Thirukkural. The rhymes and riddles were written for this app. The child’s name stays on this device. AI stories are off until a parent turns them on; then only the place, animal, lesson and language are sent.','कुछ भाग संगम काव्य, तोल्काप्पियम, आत्तिचूडि और तिरुक्कुरल से हैं। बालगीत और पहेलियाँ इसी ऐप के लिए लिखी गई हैं। बच्चे का नाम इसी डिवाइस पर रहता है। AI कहानियाँ तभी चलती हैं जब माता-पिता चालू करें; तब सिर्फ़ जगह, जानवर, सीख और भाषा भेजी जाती है।'],
 hello:['வணக்கம்!','Vanakkam!','वणक्कम!'],hellod:['உங்கள் குழந்தை கதையில் வருவார். பெயரைச் சொல்லுங்கள்.','Your child will be in every story. What is their name?','आपका बच्चा हर कहानी में होगा। उसका नाम बताइए।'],start:['தொடங்கு','Start','शुरू करें'],
 close:['மூடு','Close','बंद करें'],prev:['முந்தைய பக்கம்','Previous page','पिछला पन्ना'],next:['அடுத்த பக்கம்','Next page','अगला पन्ना'],pause:['நிறுத்து','Pause','रोकें'],hear:['கேள்','Listen','सुनें'],full:['முழுத்திரை','Full screen','पूरी स्क्रीन'],novoice:['இந்தக் கருவியில் இந்த மொழிக் குரல் இல்லை. நீங்களே படித்துக் காட்டுங்கள்.','This device has no voice for this language. Please read it aloud yourself.','इस डिवाइस पर इस भाषा की आवाज़ नहीं है। कृपया खुद पढ़कर सुनाएँ।'],answer:['விடை பார்','Show the answer','जवाब देखो'],talk:['பேசுவோம்: ','Let’s talk: ','बात करें: ']};
+Object.assign(U,AU);
 const LG=['ta','en','hi'],LN=['தமிழ்','English','हिन्दी'];
-const P0={lang:0,name:'',girl:1,size:1,theme:0,speed:1,auto:1,hc:0,calm:0,seen:0};let S={...P0};
+const P0={lang:0,name:'',girl:1,size:1,theme:0,speed:1,auto:1,hc:0,calm:0,seen:0,ai:0};let S={...P0};
 try{S={...P0,...JSON.parse(localStorage.getItem('kn')||'{}')}}catch(e){}
 if(!S.seen&&window.Android&&Android.talkback&&Android.talkback())S.auto=0; /* the screen reader and the story voice should not talk over each other */
 const save=()=>{try{localStorage.setItem('kn',JSON.stringify(S))}catch(e){}};
@@ -510,10 +549,10 @@ function draw(){look();
   TABS.forEach(t=>$('#'+t).hidden=t!==tab);
   if(tab==='stories'){$('#stories').innerHTML=`<h1>${esc(T('hi').replace('{n}',nm()))}</h1>${tile(SCENES.pari[5](child()),T('show'),T('showd'),'data-show','show')}
     <div class="find"><label for="q">${esc(T('find'))}</label><input type="search" id="q" maxlength="60" autocomplete="off" placeholder="${esc(T('findp'))}"></div><p id="none" role="status"></p><div class="grid" id="list"></div>`;list('');$('#q').oninput=e=>list(e.target.value)}
-  if(tab==='make'){$('#make').innerHTML=`<h1>${esc(T('maket'))}</h1><p>${esc(T('maked'))}</p>`+field('where','l',Object.keys(MK.l).map(k=>[k,MK.l[k][S.lang],madeScene({l:k,f:'deer',p:'lost'},0,child()).replace(/<g transform="translate\((480|1050)[\s\S]*$/,'')]),mk.l)+field('who','f',Object.keys(MK.f).map(k=>[k,MK.f[k][S.lang],land('mullai','mullaiDay')+animals[k](800,790,2.3)]),mk.f)+field('what','p',Object.keys(MK.p).map(k=>[k,MK.p[k][S.lang]]),mk.p,'two')+`<button class="go" data-make>${esc(T('tell'))}</button>`}
+  if(tab==='make'){$('#make').innerHTML=`<h1>${esc(T('maket'))}</h1><p>${esc(T('maked'))}</p>`+field('where','l',Object.keys(MK.l).map(k=>[k,MK.l[k][S.lang],madeScene({l:k,f:'deer',p:'lost'},0,child()).replace(/<g transform="translate\((480|1050)[\s\S]*$/,'')]),mk.l)+field('who','f',Object.keys(MK.f).map(k=>[k,MK.f[k][S.lang],land('mullai','mullaiDay')+animals[k](800,790,2.3)]),mk.f)+field('what','p',Object.keys(MK.p).map(k=>[k,MK.p[k][S.lang]]),mk.p,'two')+`<button class="go" data-make>${esc(T('tell'))}</button>`+aiPart()}
   if(tab==='learn')$('#learn').innerHTML=`<h1>${esc(T('learnt'))}</h1><p>${esc(T('learnd'))}</p><div class="grid sm">${DECKS.map(d=>tile(d.cover(),d.n[S.lang],d.d[S.lang],`data-deck="${d.id}"`)).join('')}${tile(SCENES.piranthu[2](child()),tr(STORIES[0]).title,['வரலாறு','History','इतिहास'][S.lang],'data-story="piranthu"')}</div>`;
   if(tab==='set'){const sw=k=>`<label class="row">${esc(T(k))}<input type="checkbox" role="switch" name="${k}" ${S[k]?'checked':''}></label>`;
-    $('#set').innerHTML=`<h1>${esc(T('set'))}</h1><fieldset><legend>${esc(T('name'))}</legend><input type="text" id="nm" maxlength="20" autocomplete="off" aria-label="${esc(T('name'))}" value="${esc(S.name)}" placeholder="${esc(nm())}"></fieldset>`+field('child','girl',[[1,T('girl')],[0,T('boy')]],S.girl,'two')+field('lang','lang',LN.map((l,i)=>[i,l]),S.lang)+field('size','size',[1,2,3].map(i=>[i,T('s'+i)]),S.size)+field('theme','theme',[0,1,2].map(i=>[i,T('t'+i)]),S.theme)+field('speed','speed',[[1,T('v1')],[2,T('v2')]],S.speed,'two')+`<div style="margin-top:22px">${sw('auto')}${sw('hc')}${sw('calm')}</div><details><summary>${esc(T('about'))}</summary><p>${esc(T('aboutd'))}</p></details>`;
+    $('#set').innerHTML=`<h1>${esc(T('set'))}</h1><fieldset><legend>${esc(T('name'))}</legend><input type="text" id="nm" maxlength="20" autocomplete="off" aria-label="${esc(T('name'))}" value="${esc(S.name)}" placeholder="${esc(nm())}"></fieldset>`+field('child','girl',[[1,T('girl')],[0,T('boy')]],S.girl,'two')+field('lang','lang',LN.map((l,i)=>[i,l]),S.lang)+field('size','size',[1,2,3].map(i=>[i,T('s'+i)]),S.size)+field('theme','theme',[0,1,2].map(i=>[i,T('t'+i)]),S.theme)+field('speed','speed',[[1,T('v1')],[2,T('v2')]],S.speed,'two')+`<div style="margin-top:22px">${sw('auto')}${sw('hc')}${sw('calm')}${sw('ai')}<p style="padding:6px 16px 0">${esc(T('aid'))}</p></div><details><summary>${esc(T('about'))}</summary><p>${esc(T('aboutd'))}</p></details>`;
     $('#nm').onchange=e=>{S.name=e.target.value.trim();save()}}
   [['.x','x','close'],['#prev','prev','prev'],['#next','next','next'],['#vid','full','full']].forEach(([s,i,k])=>{$(s).innerHTML=ic(i);$(s).setAttribute('aria-label',T(k))});
 }
@@ -521,11 +560,12 @@ function list(q){let a=STORIES;q=q.trim().toLowerCase();if(q){a=STORIES.filter(s
   $('#none').textContent=a.length?'':T('none');$('#list').innerHTML=a.map(s=>{const t=tr(s);return tile(SCENES[s.id][s.id==='piranthu'?2:s.id==='marabu'?1:5](child()),t.title,t.lesson,`data-story="${s.id}"`)}).join('')}
 function go(t,focus){tab=t;draw();$('#main').scrollTop=0;if(focus)$('#main').focus()}
 document.addEventListener('change',e=>{const n=e.target.name;if(!n)return;
-  if(n in mk){mk[n]=e.target.value;return}
+  if(n in mk){mk[n]=e.target.value;return}if(n==='les'){aiL=e.target.value;return}
+  if(n==='ai'&&e.target.checked){e.target.checked=false;gate();return}
   if(e.target.closest('#set')){S[n]=e.target.type==='checkbox'?+e.target.checked:+e.target.value;save();if(n==='lang'){const y=$('#main').scrollTop;draw();$('#main').scrollTop=y;$('#set [name=lang]:checked').focus()}else look()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.tab)go(d.tab);else if(d.story)open(storyCards(STORIES.find(s=>s.id===d.story)),b);else if(d.deck)open(deckCards(DECKS.find(x=>x.id===d.deck)),b);
-  else if('make' in d)open(madeCards(),b);else if('show' in d)theatre(b)});
+  else if('make' in d)open(madeCards(),b);else if('ai' in d)aiWrite(b);else if(d.aid)open(aiCards(aiS.list.find(s=>s.id===d.aid)),b);else if('show' in d)theatre(b)});
 
 /* ---- every story, rhyme and lesson becomes a list of cards for one player ---- */
 const fl=t=>fill(t,nm(),!!S.girl);
@@ -543,7 +583,7 @@ function show(){
   if(c.big){d.className='c';add('div',c.big,'big','ta')}if(c.h)add('h2',c.h,'',c.l);
   add('div',c.shown?c.ans.t:c.t,'',c.l);const m=c.shown?c.ans.m[S.lang]:c.m;if(m)add('small',m,'m',LC());
   if(c.ans&&!c.shown)add('button',T('answer'),'ask').onclick=()=>{c.shown=1;show();$('.txt').focus()};
-  if(c.ask)add('p',c.ask,'ask');if(c.src)add('small',c.src);
+  if(c.ask)add('p',c.ask,'ask');if(c.src)add('small',c.src);if(c.rep)add('button',T('rep'),'ask').onclick=()=>aiReport(c.rep);
   $('.txt').replaceChildren(d);$('.txt').scrollTop=0;
   const n=D.cards.length;$('.dots').innerHTML=n>20?'':D.cards.map((_,i)=>`<i class="${i<=pg?'on':''}"></i>`).join('');$('.count').textContent=`${pg+1} / ${n}`;
   $('#prev').disabled=!pg;$('#next').disabled=last;btn();if(playing)speak();
@@ -566,6 +606,7 @@ document.addEventListener('keydown',e=>{if($('#play').hidden)return;if(e.key==='
 function video(on){$('#play').classList.toggle('video',on);if(window.Android)Android.video(on)}
 $('#vid').onclick=()=>{video(true);if(D.auto)pg=0;playing=true;show()};
 function close(){const p=$('#play');
+  if($('#gate').open){$('#gate').close();return true}
   if($('#hello').open)return false;
   if(p.classList.contains('video')){video(false);if(!p.classList.contains('show2'))return true}
   if(!p.hidden){playing=false;stop();p.hidden=true;p.classList.remove('show2');$('#app').inert=false;if(back&&back.isConnected)back.focus();return true}
