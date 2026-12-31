@@ -81,7 +81,7 @@ public class MainActivity extends Activity {
                 if (picking != null) picking.onReceiveValue(null);
                 picking = cb;
                 try {
-                    startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), 9);
+                    startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(java.util.Arrays.toString(params.getAcceptTypes()).contains("image") ? "image/*" : "*/*"), 9);
                 } catch (android.content.ActivityNotFoundException e) {
                     picking = null;
                     return false;
@@ -129,6 +129,36 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String voice() { return voiceReady ? "ready" : voiceFailed ? "none" : "loading"; }
         /** A daily reminder at this hour, or none when the hour is below zero. */
         @JavascriptInterface public void daily(int hour, String title, String text) { runOnUiThread(() -> askDaily(hour, title, text)); }
+        /** Opens Android's share screen for one file. The page asks a grown-up first. */
+        @JavascriptInterface public void share(String name, String b64, String mime, String title) {
+            File f = Shared.file(MainActivity.this, name);
+            if (f == null) return;
+            try {
+                java.nio.file.Files.write(f.toPath(), android.util.Base64.decode(b64, android.util.Base64.DEFAULT));
+            } catch (java.io.IOException | IllegalArgumentException e) { return; }
+            Uri u = Shared.uri(MainActivity.this, name);
+            Intent i = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u).putExtra(Intent.EXTRA_SUBJECT, title)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            i.setClipData(android.content.ClipData.newRawUri("", u));
+            runOnUiThread(() -> startActivity(Intent.createChooser(i, title)));
+        }
+        @JavascriptInterface public String voiceRead(String key) {
+            File f = voiceFile(key);
+            try {
+                return f == null || !f.exists() ? "" : android.util.Base64.encodeToString(java.nio.file.Files.readAllBytes(f.toPath()), android.util.Base64.NO_WRAP);
+            } catch (java.io.IOException e) { return ""; }
+        }
+        /** Saves a recording that came in a shared file. Only MP4 audio is accepted. */
+        @JavascriptInterface public boolean voiceWrite(String key, String b64) {
+            File f = voiceFile(key);
+            if (f == null) return false;
+            try {
+                byte[] b = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+                if (b.length < 12 || b.length > 7000000 || b[4] != 'f' || b[5] != 't' || b[6] != 'y' || b[7] != 'p') return false;
+                java.nio.file.Files.write(f.toPath(), b);
+                return true;
+            } catch (java.io.IOException | IllegalArgumentException e) { return false; }
+        }
         /** A character's own voice: 1 is the phone's normal pitch. */
         @JavascriptInterface public void pitch(float p) { if (voiceReady) tts.setPitch(Math.max(.5f, Math.min(2f, p))); }
         /** Opens Android's print screen, where the book can also be saved as a PDF. */
