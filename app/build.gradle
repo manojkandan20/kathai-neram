@@ -6,11 +6,15 @@ android {
         applicationId 'com.manojkandan.kathaineram'
         minSdk 26
         targetSdk 36
-        versionCode 5
-        versionName '1.4'
+        versionCode 6
+        versionName '1.5'
     }
     // One shared test key, so each new test APK installs over the last. Not for the Play Store.
-    signingConfigs { debug { storeFile file('test-key.jks'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
+    signingConfigs { debug { storeFile file('test-key.jks'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
+        // The Play Store upload key comes only from the build's secrets, never from this repository.
+        if (System.getenv('UPLOAD_KEY_FILE')) release { storeFile file(System.getenv('UPLOAD_KEY_FILE')); storePassword System.getenv('UPLOAD_KEY_PASSWORD'); keyAlias 'upload'; keyPassword System.getenv('UPLOAD_KEY_PASSWORD') }
+    }
+    buildTypes { release { if (System.getenv('UPLOAD_KEY_FILE')) signingConfig signingConfigs.release } }
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
