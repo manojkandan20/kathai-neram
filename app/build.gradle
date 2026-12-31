@@ -14,4 +14,8 @@ android {
     buildFeatures { buildConfig true }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
-dependencies { implementation 'com.android.billingclient:billing:9.2.1' }
+dependencies {
+    implementation 'com.android.billingclient:billing:9.2.1'
+    // Lines up the older kotlin-stdlib-jdk7/8 files with the newer standard library that already contains them.
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+}
