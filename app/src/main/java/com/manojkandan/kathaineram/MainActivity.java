@@ -28,6 +28,8 @@ public class MainActivity extends Activity {
     private volatile boolean voiceReady;
     private volatile boolean voiceFailed;
     private Store store;
+    /** Space taken by the system bars, as top,right,bottom,left in page pixels. */
+    private volatile String insets = "0,0,0,0";
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle state) {
@@ -37,12 +39,16 @@ public class MainActivity extends Activity {
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         if (Build.VERSION.SDK_INT >= 30) {
-            // Android 15+ draws edge to edge, so keep the page clear of system bars, cutout and keyboard.
+            // Edge to edge: the scenery runs behind the system bars, and the page keeps its controls clear of them.
             getWindow().setDecorFitsSystemWindows(false);
             root.setOnApplyWindowInsetsListener((v, in) -> {
-                android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars()
-                        | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-                v.setPadding(i.left, i.top, i.right, i.bottom);
+                android.graphics.Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                int keyboard = in.getInsets(WindowInsets.Type.ime()).bottom;
+                v.setPadding(0, 0, 0, keyboard);
+                float d = getResources().getDisplayMetrics().density;
+                insets = Math.round(i.top / d) + "," + Math.round(i.right / d) + ","
+                        + (keyboard > 0 ? 0 : Math.round(i.bottom / d)) + "," + Math.round(i.left / d);
+                if (web != null) web.evaluateJavascript("window.insets&&window.insets(" + insets + ")", null);
                 return WindowInsets.CONSUMED;
             });
         }
@@ -92,6 +98,7 @@ public class MainActivity extends Activity {
             AccessibilityManager am = getSystemService(AccessibilityManager.class);
             return am != null && am.isTouchExplorationEnabled();
         }
+        @JavascriptInterface public String insets() { return insets; }
         @JavascriptInterface public String store() { return store.state(null); }
         @JavascriptInterface public void buy() { runOnUiThread(() -> store.buy()); }
         @JavascriptInterface public void restore() { runOnUiThread(() -> store.refresh(true)); }
@@ -110,6 +117,9 @@ public class MainActivity extends Activity {
             int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
             WindowInsetsController c = getWindow().getInsetsController();
             if (c != null) c.setSystemBarsAppearance(dark ? 0 : light, light);
+            getWindow().setStatusBarColor(Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(Color.TRANSPARENT);
+            if (Build.VERSION.SDK_INT < 35) getWindow().setNavigationBarContrastEnforced(false);
         } else {
             getWindow().setStatusBarColor(page);
             getWindow().getDecorView().setSystemUiVisibility(dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
