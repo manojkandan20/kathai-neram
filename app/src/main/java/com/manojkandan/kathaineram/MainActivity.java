@@ -106,23 +106,92 @@ public class MainActivity extends Activity {
         }));
         web.addJavascriptInterface(new Bridge(), "Android");
 
-        tts = new TextToSpeech(this, status -> {
-            if (status != TextToSpeech.SUCCESS) { voiceFailed = true; return; }
-            tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+        startVoice(hasGoogleVoice() ? GOOGLE_TTS : null);
+        web.loadUrl("file:///android_asset/index.html");
+    }
+
+    private static final String GOOGLE_TTS = "com.google.android.tts";
+
+    private boolean hasGoogleVoice() {
+        try { return getPackageManager().getApplicationInfo(GOOGLE_TTS, 0).enabled; }
+        catch (android.content.pm.PackageManager.NameNotFoundException e) { return false; }
+    }
+
+    /** Google's Tamil voice is usually the clearest on a phone. If it cannot speak Tamil, the phone's own choice is used. */
+    private void startVoice(String engine) {
+        TextToSpeech[] made = new TextToSpeech[1];
+        made[0] = new TextToSpeech(this, status -> runOnUiThread(() -> {
+            TextToSpeech t = made[0];
+            if (t == null || isDestroyed()) return;
+            boolean ok = status == TextToSpeech.SUCCESS;
+            if (engine != null && (!ok || t.isLanguageAvailable(new Locale("ta", "IN")) < TextToSpeech.LANG_AVAILABLE)) {
+                t.shutdown();
+                startVoice(null);
+                return;
+            }
+            if (!ok) { voiceFailed = true; return; }
+            t.setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH).build());
+            t.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String id) { }
                 @Override public void onRangeStart(String id, int start, int end, int frame) {
-                    if (!id.matches("\\d+")) return;
-                    runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.saying&&window.saying('" + id + "'," + start + ")", null); });
+                    if (!id.matches("\\d+(#\\d+)?!?")) return;
+                    String k = id.replace("!", "");
+                    runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.saying&&window.saying('" + k + "'," + start + ")", null); });
                 }
                 @Override public void onDone(String id) { spoken(id); }
                 @Override public void onError(String id) { spoken(id); }
             });
             voiceReady = true;
-        });
-        web.loadUrl("file:///android_asset/index.html");
+        }), engine);
+        tts = made[0];
     }
 
-    private void spoken(String id) {
+    /** Voices that are on the phone and work without the internet, clearest first. Online voices would send the child's name out, so they are never used. */
+    private java.util.List<android.speech.tts.Voice> voicesFor(String lang) {
+        java.util.List<android.speech.tts.Voice> l = new java.util.ArrayList<>();
+        java.util.Set<android.speech.tts.Voice> all;
+        try { all = tts.getVoices(); } catch (RuntimeException e) { all = null; }
+        if (all == null) return l;
+        for (android.speech.tts.Voice v : all) {
+            if (v == null || v.getLocale() == null || v.isNetworkConnectionRequired()) continue;
+            if (!new Locale(v.getLocale().getLanguage()).getLanguage().equals(new Locale(lang).getLanguage())) continue;
+            if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+            l.add(v);
+        }
+        boolean india = false;
+        for (android.speech.tts.Voice v : l) india |= "IN".equals(v.getLocale().getCountry());
+        if (india) l.removeIf(v -> !"IN".equals(v.getLocale().getCountry()));
+        l.sort((a, b) -> a.getQuality() != b.getQuality() ? b.getQuality() - a.getQuality() : a.getName().compareTo(b.getName()));
+        return l;
+    }
+
+    private String chosenVoice(String lang) { return getSharedPreferences("voice", MODE_PRIVATE).getString(lang, ""); }
+
+    private final java.util.Map<String, android.speech.tts.Voice> voiceCache = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private boolean setLang(String lang) {
+        android.speech.tts.Voice v = voiceCache.get(lang);
+        if (v == null) {
+            java.util.List<android.speech.tts.Voice> l = voicesFor(lang);
+            String want = chosenVoice(lang);
+            for (android.speech.tts.Voice x : l) if (x.getName().equals(want)) v = x;
+            /* with no choice made, the engine's own pick is kept when it is a good offline one */
+            if (v == null && tts.setLanguage(new Locale(lang, "IN")) >= TextToSpeech.LANG_AVAILABLE) {
+                android.speech.tts.Voice d = tts.getVoice();
+                if (d != null) for (android.speech.tts.Voice x : l) if (x.getName().equals(d.getName()) && x.getQuality() >= l.get(0).getQuality()) v = x;
+            }
+            if (v == null && !l.isEmpty()) v = l.get(0);
+            if (v != null) voiceCache.put(lang, v);
+        }
+        if (v != null && tts.setVoice(v) == TextToSpeech.SUCCESS) return true;
+        if (tts.setLanguage(new Locale(lang, "IN")) < TextToSpeech.LANG_AVAILABLE) return false;
+        android.speech.tts.Voice d = tts.getVoice();
+        return d == null || !d.isNetworkConnectionRequired();
+    }
+
+    private void spoken(String raw) {
+        String id = raw.endsWith("!") ? raw.substring(0, raw.indexOf('#')) : raw;
         if (!id.matches("\\d+")) return;
         runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.spoken('" + id + "')", null); });
     }
@@ -130,9 +199,49 @@ public class MainActivity extends Activity {
     private class Bridge {
         /** Returns false when the phone has no voice for the language; the page then turns by itself. */
         @JavascriptInterface public boolean speak(String text, String id, String lang, float rate) {
-            if (!voiceReady || tts.setLanguage(new Locale(lang, "IN")) < TextToSpeech.LANG_AVAILABLE) return false;
+            if (!voiceReady || !setLang(lang)) return false;
             tts.setSpeechRate(rate);
             return tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.SUCCESS;
+        }
+        /** Reads sentence by sentence with a short rest after each. parts is [[text, rest in ms], ...]. */
+        @JavascriptInterface public boolean sayParts(String parts, String id, String lang, float rate) {
+            if (!voiceReady || !id.matches("\\d+") || !setLang(lang)) return false;
+            try {
+                org.json.JSONArray a = new org.json.JSONArray(parts);
+                tts.setSpeechRate(rate);
+                for (int i = 0; i < a.length(); i++) {
+                    boolean last = i == a.length() - 1;
+                    int r = tts.speak(a.getJSONArray(i).getString(0), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, id + "#" + i + (last ? "!" : ""));
+                    if (r != TextToSpeech.SUCCESS) { tts.stop(); return false; }
+                    int rest = a.getJSONArray(i).getInt(1);
+                    if (!last && rest > 0) tts.playSilentUtterance(rest, TextToSpeech.QUEUE_ADD, "rest");
+                }
+                return a.length() > 0;
+            } catch (org.json.JSONException e) { return false; }
+        }
+        /** The offline voices for a language, and the one in use. */
+        @JavascriptInterface public String voices(String lang) {
+            try {
+                org.json.JSONArray n = new org.json.JSONArray();
+                String now = "";
+                if (voiceReady) {
+                    for (android.speech.tts.Voice v : voicesFor(lang)) n.put(v.getName());
+                    if (setLang(lang) && voiceCache.get(lang) != null) now = voiceCache.get(lang).getName();
+                }
+                return new org.json.JSONObject().put("names", n).put("now", now).toString();
+            } catch (org.json.JSONException e) { return "{\"names\":[],\"now\":\"\"}"; }
+        }
+        @JavascriptInterface public void useVoice(String lang, String name) {
+            getSharedPreferences("voice", MODE_PRIVATE).edit().putString(lang, name).apply();
+            voiceCache.remove(lang);
+        }
+        /** The phone's own text-to-speech settings, where a better voice can be added. The page asks a grown-up first. */
+        @JavascriptInterface public void voiceSettings() {
+            voiceCache.clear();
+            runOnUiThread(() -> {
+                try { startActivity(new Intent("com.android.settings.TTS_SETTINGS")); }
+                catch (android.content.ActivityNotFoundException e) { startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS)); }
+            });
         }
         /** The voice needs a moment after launch; the page waits instead of saying there is none. */
         @JavascriptInterface public String voice() { return voiceReady ? "ready" : voiceFailed ? "none" : "loading"; }
