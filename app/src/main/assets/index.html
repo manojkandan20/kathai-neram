@@ -273,6 +273,10 @@ textarea{width:100%;box-sizing:border-box;margin:12px 0;padding:14px 18px;border
 .skb{margin:14px 0;border-radius:24px;overflow:hidden;touch-action:none;box-shadow:var(--sh)}.skb svg{display:block;width:100%;height:auto}.skb [data-sk]{cursor:grab}.skp{grid-template-columns:repeat(5,minmax(0,1fr));margin:12px 0}.skp button{min-height:64px;padding:4px}.skp svg{width:100%;height:56px}.skt{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}.skt button{min-height:52px}
 .oar{margin-top:6px}
 #ot{margin-bottom:14px}
+/* 2.8 camera */
+#ar{position:fixed;inset:0;z-index:8;background:#0c1620;overflow:hidden;touch-action:none}#arv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#arl{position:absolute;inset:0}#aro{position:absolute;left:0;top:0;transform-origin:50% 100%;filter:drop-shadow(0 10px 8px rgba(0,0,0,.4));pointer-events:none}#aro svg{display:block;overflow:visible}
+.arx{position:absolute!important;left:calc(14px + var(--il));top:calc(14px + var(--it))}#arm{position:absolute;left:84px;right:16px;top:calc(14px + var(--it));margin:0;padding:10px 16px;border-radius:22px;background:rgba(8,20,32,.82);color:#fff;font-weight:700;line-height:1.4}#arm[hidden]{display:none}
+.arb{position:absolute;left:16px;right:16px;bottom:calc(20px + var(--ib));display:grid;gap:12px;justify-items:center}.arb .go{width:min(100%,360px);margin:0}.arb .go[hidden]{display:none}.arb>div{display:flex;gap:12px}.arb>div button{width:62px;height:62px;border-radius:50%;background:var(--solid);color:var(--ink);font-size:2rem;font-weight:800;line-height:1;display:grid;place-items:center;border:0;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 </style></head><body>
 <div id="bg" aria-hidden="true"></div>
 <div id="app"><nav id="nav"></nav>
@@ -1817,6 +1821,49 @@ const wt2=worldTap;worldTap=function(d,b){const [a,x]=d.split(':');if(!(GM&&GM.i
   else if(a==='skstory'||a==='skshare'){return void skFlat().then(u=>{if(a==='skshare')return adult(()=>Android.share('kathai-neram.jpg',u.split(',')[1],'image/jpeg',T('wsk')));phU=u;worldTap('photo',b)},()=>{skM='pherr';stickPage()})}
   else return wt2(d,b);
   const y=$('#game').scrollTop;stickPage();$('#game').scrollTop=y};
+/* 2.8: monuments and friends standing in the room, through the phone's own camera. The picture is shown, never saved or sent by itself. */
+Object.assign(GU,{
+war:['உன் அறையில் அதிசயம்','Wonders in your room','तुम्हारे कमरे में अजूबे'],ward:['கேமராவில் கோயிலும் யானையும்','A temple and an elephant on camera','कैमरे में मंदिर और हाथी'],
+ari:['ஒன்றைத் தேர்ந்தெடு. கேமராவைத் திறந்து, தரையைப் பார்த்துத் தட்டு. அது அங்கேயே நிற்கும்!','Pick one. Open the camera, point at the floor and tap. It will stand there!','एक चुनो। कैमरा खोलो, ज़मीन की ओर करके छुओ। वह वहीं खड़ा रहेगा!'],
+arp:['கேமராவில் தெரிவது சேமிக்கப்படாது, எங்கும் அனுப்பப்படாது. நீ “படம் எடு” தட்டினால் மட்டும் ஒரு படம் உருவாகும். இவை ஓவியங்கள்; உண்மையான அளவு அல்ல.','What the camera sees is not saved or sent. A picture is made only when you tap “Take a picture”. These are drawings, not exact models.','कैमरे में जो दिखता है वह न सहेजा जाता है, न भेजा जाता है। “फ़ोटो लो” छूने पर ही तस्वीर बनती है। ये चित्र हैं, असली नाप नहीं।'],
+arm:['நினைவுச் சின்னங்கள்','Monuments','स्मारक'],arf:['நண்பர்கள்','Friends','दोस्त'],arput:['தட்டி இங்கே வை','Tap to stand it here','छूकर यहाँ रखो'],arshot:['படம் எடு','Take a picture','फ़ोटो लो'],arhear:['இதைப் பற்றிச் சொல்','Tell me about it','इसके बारे में बताओ'],
+arno:['கேமரா திறக்கவில்லை. ஃபோன் அமைப்பில் கேமராவை அனுமதியுங்கள். அல்லது “படத்தில் நண்பர்கள்” பயன்படுத்துங்கள்.','The camera did not open. Allow it in the phone’s settings, or use “Friends in my photo”.','कैमरा नहीं खुला। फ़ोन की सेटिंग में अनुमति दें, या “फ़ोटो में दोस्त” चुनें।'],arwait:['கேமரா திறக்கிறது…','Opening the camera…','कैमरा खुल रहा है…'],arsafe:['பெரியவர் அருகில் இருக்கட்டும். நடக்கும்போது கீழே பார்!','Keep a grown-up near. Watch your step!','कोई बड़ा पास रहे। चलते समय नीचे देखो!']});
+Object.assign(IX,{cam:'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 7.500l4 2.200v4.600l-4 2.200-4-2.200V9.700zM12 12v4.500M12 12L8 9.700M12 12l4-2.300'});
+EX.push(['ar','cam','war','ward','#1f4f7a']);PAIDW.push('ar');EXG.find(g=>g[0]==='g_play')[1]+=' ar';
+const AR=[['temple',()=>vimana(),2],['gate',()=>gopuram(),1],['dam',()=>damArt(),3],['ship',()=>sail(),5],['valluvar',()=>statue(),8],['pot',()=>pot(),0]];
+const arArt=k=>k[0]==='f'?STK[+k.slice(1)][1]():AR.find(a=>a[0]===k)[1](),arPlace=k=>DK('places').cards[AR.find(a=>a[0]===k)[2]],arName=k=>k[0]==='f'?skName(+k.slice(1)):wx(TOWNN[k]);
+const TOWNN={temple:['தஞ்சைப் பெரிய கோயில்','Big Temple, Thanjavur','बड़ा मंदिर, तंजावूर'],gate:['மதுரைக் கோபுரம்','Madurai temple tower','मदुरै का गोपुरम'],dam:['கல்லணை','Kallanai dam','कल्लणै बाँध'],ship:['பூம்புகார்க் கப்பல்','Poompuhar ship','पूम्पुहार का जहाज़'],valluvar:['திருவள்ளுவர் சிலை','Thiruvalluvar statue','तिरुवल्लुवर की मूर्ति'],pot:['கீழடிப் பானை','Keeladi pot','कीळडि का घड़ा']};
+let ar=null;
+function arList(){wpage('ar','',`<h1>${esc(T('war'))}</h1><p>${esc(T('ari'))}</p><h2>${esc(T('arm'))}</h2><div class="grid sm">${AR.map(a=>wbtn('arv:'+a[0],land('marutam','morning')+`<svg x="380" y="90" width="840" height="740" viewBox="${AVB[a[0]]}">${a[1]()}</svg>`,arName(a[0]))).join('')}</div><h2>${esc(T('arf'))}</h2><div class="md skp">${STK.map((x,i)=>`<button data-w="arv:f${i}" aria-label="${esc(skName(i))}"><svg viewBox="-190 ${-x[2]-50} 380 ${x[2]+80}" aria-hidden="true">${x[1]()}</svg></button>`).join('')}</div><p class="im">${esc(T('arp'))}</p>`,'',T('war'))}
+/* each drawing measured once, so it fits its frame and stands on its feet */
+const AVB=new Proxy({},{get:(o,k)=>{if(o[k])return o[k];const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('style','position:absolute;width:10px;height:10px;opacity:0');s.innerHTML=`<g>${arArt(String(k))}</g>`;document.body.append(s);const b=s.firstChild.getBBox();s.remove();return o[k]=`${Math.floor(b.x-10)} ${Math.floor(b.y-10)} ${Math.ceil(b.width+20)} ${Math.ceil(b.height+14)}`}});
+/* where the back of the phone points: turn, tilt and lean, in degrees */
+function arPose(a,b,c){const r=Math.PI/180,A=a*r,B=b*r,G=c*r,sA=Math.sin(A),cA=Math.cos(A),sB=Math.sin(B),cB=Math.cos(B),sG=Math.sin(G),cG=Math.cos(G),x=-(cA*sG+sA*sB*cG),y=-(sA*sG-cA*sB*cG),z=-cB*cG;return {yaw:Math.atan2(x,y)/r,pitch:Math.asin(Math.max(-1,Math.min(1,z)))/r,roll:Math.atan2(-cB*sG,sB)/r}}
+const wrap=d=>((d+540)%360)-180;
+function arDraw(){if(!ar)return;const o=$('#aro');if(!o)return;const w=innerWidth,h=innerHeight,k=Math.max(w,h)/62;let x=ar.x,y=ar.y,r=0;if(ar.pose&&ar.at){x+=wrap(ar.at.yaw-ar.pose.yaw)*k;y+=(ar.pose.pitch-ar.at.pitch)*k;r=wrap(ar.pose.roll-ar.at.roll)}
+  o.style.transform=`translate(${x}px,${y}px) rotate(${r}deg) scale(${ar.z})`;o.style.opacity=ar.put?1:.6}
+const arTurn=e=>{if(!ar||e.alpha==null||e.beta==null)return;const p=arPose(e.alpha,e.beta,e.gamma||0),q=ar.pose,s=.35;ar.pose=q?{yaw:q.yaw+wrap(p.yaw-q.yaw)*s,pitch:q.pitch+(p.pitch-q.pitch)*s,roll:q.roll+wrap(p.roll-q.roll)*s}:p;if(!ar.raf)ar.raf=requestAnimationFrame(()=>{if(ar){ar.raf=0;arDraw()}})};
+function arStop(){if(!ar)return;const a=ar;ar=null;removeEventListener('deviceorientation',arTurn);if(a.s)a.s.getTracks().forEach(t=>t.stop());const e=$('#ar');if(e)e.remove()}
+window.camResult=ok=>{if(!ar)return;if(ok)arCam();else arFail()};
+const arFail=()=>{const m=$('#arm');if(m){m.hidden=false;m.textContent=T('arno')}};
+async function arCam(){const a=ar;try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});if(ar!==a){s.getTracks().forEach(t=>t.stop());return}a.s=s;const v=$('#arv');v.srcObject=s;await v.play();if(ar===a){a.on=1;$('#arm').textContent=T('arsafe');setTimeout(()=>{if(ar===a&&$('#arm'))$('#arm').hidden=true},5000)}}catch(e){if(ar===a)arFail()}}
+function arOpen(k){arStop();wpage('ar:'+k,'ar','<div id="ar"></div>','',arName(k));const vb=AVB[k].split(' ').map(Number),W=Math.min(innerWidth*.72,innerHeight*.42*vb[2]/vb[3]),H=W*vb[3]/vb[2];ar={k,x:innerWidth/2,y:innerHeight*.66,z:1,put:0,pose:null,at:null,W,H};
+  $('#ar').innerHTML=`<video id="arv" playsinline muted aria-hidden="true"></video><div id="arl"><div id="aro" style="width:${W}px;height:${H}px;margin:${-H}px 0 0 ${-W/2}px"><svg viewBox="${AVB[k]}" width="100%" height="100%" role="img" aria-label="${esc(arName(k))}">${arArt(k)}</svg></div></div><button class="x2 arx" data-w="ar" aria-label="${esc(T('wback'))}">${ic('prev')}</button><p id="arm" role="status">${esc(T('arwait'))}</p><div class="arb"><button class="go" data-w="arput">${esc(T('arput'))}</button><div><button data-w="arz:-1" aria-label="${esc(T('sml'))}">−</button><button data-w="arz:1" aria-label="${esc(T('big'))}">+</button>${k[0]==='f'?'':`<button data-w="arhear" aria-label="${esc(T('arhear'))}">${ic('play')}</button>`}<button data-w="arshot" aria-label="${esc(T('arshot'))}">${ix('photo')}</button></div></div>`;
+  arDraw();addEventListener('deviceorientation',arTurn);if(window.Android&&Android.askCam)Android.askCam();else if(navigator.mediaDevices)arCam();else arFail()}
+const arPin=(x,y)=>{ar.x=x;ar.y=y;ar.at=ar.pose?{...ar.pose}:null;ar.put=1;const b=$('.arb .go');if(b)b.hidden=true;arDraw()};
+/* drag it, or tap the floor somewhere else */
+{let d=null;document.addEventListener('pointerdown',e=>{if(!ar||!e.target.closest||!e.target.closest('#arl,#arv'))return;d=[e.clientX,e.clientY,0];e.preventDefault()});document.addEventListener('pointermove',e=>{if(!ar||!d)return;if(Math.hypot(e.clientX-d[0],e.clientY-d[1])>8)d[2]=1;if(d[2])arPin(e.clientX,e.clientY)});document.addEventListener('pointerup',e=>{if(ar&&d&&!d[2])arPin(e.clientX,e.clientY);d=null});document.addEventListener('pointercancel',()=>d=null)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ar)worldTap('ar')});addEventListener('resize',arDraw);
+/* the camera frame and the drawing become one picture, only when asked */
+async function arShot(){const a=ar,v=$('#arv');if(!a||!a.on||!v.videoWidth)return arFail();const w=innerWidth,h=innerHeight,s=900/Math.max(w,h),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const x=c.getContext('2d'),f=Math.max(w/v.videoWidth,h/v.videoHeight);x.scale(s,s);x.drawImage(v,(w-v.videoWidth*f)/2,(h-v.videoHeight*f)/2,v.videoWidth*f,v.videoHeight*f);
+  const m=new DOMMatrix(getComputedStyle($('#aro')).transform),i=new Image(),vb=AVB[a.k].split(' ');await new Promise((ok,no)=>{i.onload=ok;i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${AVB[a.k]}" width="${vb[2]*2}" height="${vb[3]*2}">${arArt(a.k)}</svg>`)});
+  x.transform(m.a,m.b,m.c,m.d,m.e,m.f);x.drawImage(i,-a.W/2,-a.H,a.W,a.H);sk={u:c.toDataURL('image/jpeg',.85),it:[],s:-1,w:c.width,h:c.height};arStop();stickPage()}
+{const c0=closeGame;closeGame=function(...a){arStop();return c0(...a)}}
+const wt3=worldTap;worldTap=function(d,b){const [a,x]=d.split(':');if(!(GM&&GM.id==='w'))back=b;
+  if(ar&&a==='arput')return arPin(ar.x,ar.y);if(ar&&a==='arz'){ar.z=Math.max(.3,Math.min(3.500,ar.z*(+x>0?1.250:.8)));return arDraw()}
+  if(ar&&a==='arhear'){const c=arPlace(ar.k);return sayL(S.lang?c.m[S.lang]:c.t)}if(a==='arshot')return void arShot().catch(arFail);
+  arStop();if((a==='ar'||a==='arv')&&locked('world','ar')){closeGame();return buy(b)}
+  if(a==='ar')return arList();if(a==='arv')return arOpen(x);return wt3(d,b)};
 /* AI stories: off until a parent turns them on. Only the choices below leave the phone, never the child's name. */
 const AI_URL='https://kathai-neram-ai.vercel.app/api/',AI_MONTH=30;
 const AL={kindness:['அன்பு','Kindness','दया'],sharing:['பகிர்தல்','Sharing','बाँटना'],honesty:['நேர்மை','Honesty','ईमानदारी'],courage:['துணிவு','Courage','हिम्मत'],patience:['பொறுமை','Patience','धीरज'],thanks:['நன்றி','Gratitude','आभार'],nature:['இயற்கை','Nature','प्रकृति'],learning:['கற்றல்','Learning','सीखना']},AK={idea:['யோசனை','My idea','मेरा विचार'],dream:['கனவு','A dream','एक सपना'],memory:['நினைவு','Family memory','परिवार की याद']};

@@ -23,6 +23,7 @@ import android.view.WindowManager;
 import android.view.accessibility.AccessibilityManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
+import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
@@ -73,10 +74,18 @@ public class MainActivity extends Activity {
         }
         web.getSettings().setJavaScriptEnabled(true);
         web.getSettings().setDomStorageEnabled(true);
+        web.getSettings().setMediaPlaybackRequiresUserGesture(false);
         // The phone's own large-text setting is followed up to 1.3; the app's text size setting goes further.
         web.getSettings().setTextZoom(Math.round(100 * Math.max(1f, Math.min(1.3f, getResources().getConfiguration().fontScale))));
         // A parent picks one photo with the phone's own picker; the app gets that photo only.
         web.setWebChromeClient(new WebChromeClient() {
+            // Only the app's own page runs here, and only the camera picture is ever allowed, never sound.
+            @Override public void onPermissionRequest(PermissionRequest r) {
+                String[] w = r.getResources();
+                if (w.length == 1 && PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(w[0])
+                        && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) r.grant(w);
+                else r.deny();
+            }
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (picking != null) picking.onReceiveValue(null);
                 picking = cb;
@@ -184,6 +193,12 @@ public class MainActivity extends Activity {
 
         /* Voices recorded by the family. They stay in the app's private folder and are never sent anywhere. */
         @JavascriptInterface public boolean micOk() { return checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED; }
+        @JavascriptInterface public void askCam() {
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) camDone(true);
+                else requestPermissions(new String[]{Manifest.permission.CAMERA}, 10);
+            });
+        }
         @JavascriptInterface public void askMic() { runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7)); }
         @JavascriptInterface public void rec(String key, int ms) { runOnUiThread(() -> startRec(key, ms)); }
         @JavascriptInterface public void recStop() { runOnUiThread(() -> endRec(true)); }
@@ -303,6 +318,10 @@ public class MainActivity extends Activity {
         if (web != null) web.evaluateJavascript("window.dailyResult&&window.dailyResult(" + ok + "," + dailyHour + ")", null);
     }
 
+    private void camDone(boolean ok) {
+        if (web != null) web.evaluateJavascript("window.camResult&&window.camResult(" + ok + ")", null);
+    }
+
     private void printBook(String html, String title) {
         if (printing != null) printing.destroy();
         printing = new WebView(this);
@@ -338,6 +357,7 @@ public class MainActivity extends Activity {
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] got) {
         super.onRequestPermissionsResult(code, names, got);
         boolean ok = got.length > 0 && got[0] == PackageManager.PERMISSION_GRANTED;
+        if (code == 10) camDone(ok);
         if (code == 8) dailyDone(ok);
         if (code == 7 && web != null) web.evaluateJavascript("window.micResult&&window.micResult(" + ok + ")", null);
     }
