@@ -17,7 +17,7 @@ import java.util.List;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** One purchase, "full_pack", bought once through Google Play. Test (debug) builds never charge. */
+/** One purchase, "full_pack", bought once through Google Play. The APK the owner shares himself uses Direct instead. */
 class Store {
     interface Listener { void changed(String json); }
     static final String PACK = "full_pack";
@@ -32,7 +32,7 @@ class Store {
         this.activity = activity;
         this.listener = listener;
         prefs = activity.getSharedPreferences("store", Activity.MODE_PRIVATE);
-        if (BuildConfig.DEBUG) return;
+        if (Direct.ON) return;
         client = BillingClient.newBuilder(activity)
                 .setListener((result, purchases) -> {
                     if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) handle(purchases, false);
@@ -51,16 +51,14 @@ class Store {
 
     String state(String message) {
         try {
-            JSONObject o = new JSONObject().put("mode", BuildConfig.DEBUG ? "test" : "play")
-                    .put("owned", prefs.getBoolean("owned", false)).put("price", price);
+            JSONObject o = new JSONObject().put("mode", Direct.ON ? "direct" : "play")
+                    .put("owned", Direct.ON ? Direct.owned(activity) : prefs.getBoolean("owned", false)).put("price", Direct.ON ? Direct.price() : price);
             if (message != null) o.put("msg", message);
             return o.toString();
         } catch (JSONException e) { return "{}"; }
     }
 
     private void own(boolean owned) { prefs.edit().putBoolean("owned", owned).apply(); }
-
-    void testOwn() { if (BuildConfig.DEBUG) own(true); }
 
     private void loadPrice() {
         QueryProductDetailsParams q = QueryProductDetailsParams.newBuilder().setProductList(Collections.singletonList(

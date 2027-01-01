@@ -1287,12 +1287,12 @@ topay:['Google Play-இல் பணம் செலுத்து','Pay on Goo
 mine:['இது உங்களுடையது. எல்லாம் திறந்திருக்கிறது!','This is yours. Everything is open!','यह आपका है। सब खुला है!'],
 thanksP:['நன்றி!','Thank you!','धन्यवाद!'],thanks2:['எல்லாக் கதைகளும் பாடங்களும் திறந்துவிட்டன.','Every story and lesson is now open.','सभी कहानियाँ और पाठ खुल गए हैं।'],startP:['தொடங்கலாம்','Let’s start','शुरू करें'],
 seep:['என்ன இருக்கிறது, எப்படிப் பணம் செலுத்துவது','What is inside and how to pay','अंदर क्या है और भुगतान कैसे करें']});
-const PAY={show(step){const h=$('#gate'),test=ST.mode==='test',price=ST.price||(test?'₹149':''),f=FREE,have=ST.owned;
+const PAY={buy(){Android.buy()},show(step){const h=$('#gate'),test=ST.mode==='test',price=ST.price||(test?'₹149':''),f=FREE,have=ST.owned;
   const cancel=`<button type="button" class="x2 px" data-c aria-label="${esc(T('close'))}">${ic('x')}</button>`,say='<p role="alert" id="gw"></p>';
   if(step==='ask'){const a=6+Math.floor(Math.random()*4),b=6+Math.floor(Math.random()*4);
     h.innerHTML=`${cancel}<h1 id="gatet">${esc(T('gate1'))}</h1><p>${esc(T('gate2'))}</p><form><label for="gn">${esc(T('ask'))}: ${a} × ${b} = ?</label><input type="text" inputmode="numeric" id="gn" maxlength="3" autocomplete="off">${say}<button class="go">${esc(test?T('testopen'):T('topay')+(price?' · '+price:''))}</button><button type="button" class="go plain" data-b>${esc(T('backp'))}</button></form>`;
     h.querySelector('form').onsubmit=e=>{e.preventDefault();if(+$('#gn').value!==a*b){$('#gw').textContent=T('wrong');$('#gn').select();return}
-      if(test){try{localStorage.setItem('kn-test-pack','1')}catch(_){}if(window.Android&&Android.testOwn)Android.testOwn();if(have)PAY.show('thanks');window.storeState({owned:true})}else if(!ST.price)$('#gw').textContent=T('wait');else Android.buy()};
+      if(test){try{localStorage.setItem('kn-test-pack','1')}catch(_){}if(window.Android&&Android.testOwn)Android.testOwn();if(have)PAY.show('thanks');window.storeState({owned:true})}else if(!ST.price)$('#gw').textContent=T('wait');else PAY.buy()};
     h.querySelector('[data-b]').onclick=()=>PAY.show()}
   else if(step==='thanks'){h.innerHTML=`<div class="pay"><div class="phero art">${svg(SCENES.pari[5](child()))}</div><h1 id="gatet">${esc(T('thanksP'))}</h1><p>${esc(T('thanks2'))}</p><button class="go" data-c>${esc(T('startP'))}</button></div>`;sayTa('நன்றி!')}
   else{const row=(k,x,y)=>`<tr><th scope="row">${esc(T(k))}</th><td>${x}</td><td>${y}</td></tr>`,pic=(k,a)=>`<li><div class="art">${svg(a)}</div><span>${esc(k)}</span></li>`,n=x=>x[S.lang];
@@ -1927,7 +1927,7 @@ let aiS={list:[],gone:[],m:'',n:0},aiBusy=false,aiMsg='',aiL='kindness',ownK='id
 try{aiS={...aiS,...JSON.parse(localStorage.getItem('kn-ai')||'{}')}}catch(e){}
 const aiSave=()=>{try{localStorage.setItem('kn-ai',JSON.stringify(aiS))}catch(e){}};
 const aiOk=s=>s&&typeof s.title==='string'&&typeof s.moral==='string'&&Array.isArray(s.pages)&&s.pages.length===6&&s.pages.every(p=>typeof p==='string');
-const AI_LIVE=()=>ST.mode==='test';
+const AI_LIVE=()=>ST.mode!=='play';
 function aiPart(){if(!S.ai||!AI_LIVE())return '';const mine=aiS.list.filter(s=>s.id.startsWith(LC()+'.'));
   return `<div class="ai"><h2>${esc(T('aiw'))}</h2><p>${esc(T('aiwd'))}</p>`+field('les','les',Object.keys(AL).map(k=>[k,AL[k][S.lang]]),aiL)+`<button class="go" data-ai ${aiBusy?'disabled aria-busy="true"':''}>${esc(T('write'))}</button><p role="status" id="aim">${esc(aiMsg&&T(aiMsg))}</p></div><div class="ai"><h2>${esc(T('own'))}</h2><p id="ownd">${esc(T('ownd'))}</p>`+field('kindq','okind',Object.keys(AK).map(k=>[k,AK[k][S.lang]]),ownK)+`<textarea id="ownt" maxlength="300" rows="4" aria-label="${esc(T('own'))}" aria-describedby="ownd" placeholder="${esc(T('ownp'))}">${esc(ownT)}</textarea><button class="go" data-own ${aiBusy?'disabled':''}>${esc(T('write'))}</button><p role="status" id="ownm">${esc(ownM&&T(ownM))}</p></div>`
   +(mine.length?`<h2 style="margin-top:28px">${esc(T('saved'))}</h2><div class="grid">${mine.map(s=>{const [,l,f,k]=s.id.split('.');return tile(madeScene({l,f,p:'none'},0,child()),fl(s.title),(AL[k]||AK[k])[S.lang],`data-aid="${s.id}"`)}).join('')}</div>`:'')}

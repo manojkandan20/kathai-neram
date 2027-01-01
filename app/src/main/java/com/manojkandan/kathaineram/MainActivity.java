@@ -185,7 +185,13 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String store() { return store.state(null); }
         @JavascriptInterface public void buy() { runOnUiThread(() -> store.buy()); }
         @JavascriptInterface public void restore() { runOnUiThread(() -> store.refresh(true)); }
-        @JavascriptInterface public void testOwn() { store.testOwn(); }
+        @JavascriptInterface public String directInfo() { return Direct.info(MainActivity.this); }
+        @JavascriptInterface public boolean directUnlock(String text) { return Direct.unlock(MainActivity.this, text); }
+        @JavascriptInterface public void directChat(String text) { if (Direct.ON) runOnUiThread(() -> Direct.chat(MainActivity.this, text)); }
+        @JavascriptInterface public void directOpen(String app) { if (Direct.ON) runOnUiThread(() -> Direct.open(MainActivity.this, app)); }
+        @JavascriptInterface public void copy(String text) {
+            runOnUiThread(() -> getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("Kathai Neram", text)));
+        }
         @JavascriptInterface public void bars(boolean dark) { runOnUiThread(() -> barColours(dark)); }
         @JavascriptInterface public void video(boolean on) { runOnUiThread(() -> videoMode(on)); }
         /** Bedtime: 2 dims the screen and keeps it on, 1 stays dim but lets the phone sleep, 0 is normal. */
