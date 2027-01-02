@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <!-- Used only for AI stories, which a parent turns on. The child's name is never sent. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Used only when the family records a story, or a child records a word. Recordings never leave the phone. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
-    <!-- Shows a drawing standing in the room. The camera picture is not saved or sent. -->
+    <!-- Shows a drawing standing in the room, and photographs book pages a parent scans. Pictures stay on the phone. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
@@ -23,6 +23,8 @@
             </intent-filter>
         </activity>
         <provider android:name=".Shared" android:authorities="${applicationId}.shared" android:exported="false" android:grantUriPermissions="true" />
+        <!-- The translator is not started with the app; it starts only when a grown-up asks for a translation. -->
+        <provider android:name="com.google.mlkit.common.internal.MlKitInitProvider" android:authorities="${applicationId}.mlkitinitprovider" tools:node="remove" />
         <receiver android:name=".Daily" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>
         </receiver>

@@ -90,7 +90,7 @@ public class MainActivity extends Activity {
                 if (picking != null) picking.onReceiveValue(null);
                 picking = cb;
                 try {
-                    startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(java.util.Arrays.toString(params.getAcceptTypes()).contains("image") ? "image/*" : "*/*"), 9);
+                    startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE).setType(java.util.Arrays.toString(params.getAcceptTypes()).contains("image") ? "image/*" : "*/*"), 9);
                 } catch (android.content.ActivityNotFoundException e) {
                     picking = null;
                     return false;
@@ -108,6 +108,16 @@ public class MainActivity extends Activity {
 
         startVoice(hasGoogleVoice() ? GOOGLE_TTS : null);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    private com.google.mlkit.nl.translate.Translator translator;
+    private String trFrom, trTo;
+    private boolean mlReady;
+
+    private void translated(String id, boolean ok, String text) {
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.translated&&window.translated('" + id + "'," + ok + "," + org.json.JSONObject.quote(text) + ")", null);
+        });
     }
 
     private static final String GOOGLE_TTS = "com.google.android.tts";
@@ -211,6 +221,7 @@ public class MainActivity extends Activity {
                 tts.setSpeechRate(rate);
                 for (int i = 0; i < a.length(); i++) {
                     boolean last = i == a.length() - 1;
+                    if (a.getJSONArray(i).length() > 2) tts.setPitch((float) Math.max(.8, Math.min(1.3, a.getJSONArray(i).getDouble(2))));
                     int r = tts.speak(a.getJSONArray(i).getString(0), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, null, id + "#" + i + (last ? "!" : ""));
                     if (r != TextToSpeech.SUCCESS) { tts.stop(); return false; }
                     int rest = a.getJSONArray(i).getInt(1);
@@ -234,6 +245,27 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void useVoice(String lang, String name) {
             getSharedPreferences("voice", MODE_PRIVATE).edit().putString(lang, name).apply();
             voiceCache.remove(lang);
+        }
+        /** Translates one line on the phone. The language files are downloaded once; the words themselves are never sent. A grown-up starts this. */
+        @JavascriptInterface public void translate(String id, String from, String to, String text) {
+            if (!id.matches("\\d+")) return;
+            runOnUiThread(() -> {
+                try {
+                    if (isDestroyed()) return;
+                    String a = com.google.mlkit.nl.translate.TranslateLanguage.fromLanguageTag(from), b = com.google.mlkit.nl.translate.TranslateLanguage.fromLanguageTag(to);
+                    if (a == null || b == null) { translated(id, false, "language"); return; }
+                    if (!a.equals(trFrom) || !b.equals(trTo)) {
+                        if (translator != null) translator.close();
+                        if (!mlReady) { com.google.mlkit.common.sdkinternal.MlKitContext.initializeIfNeeded(getApplicationContext()); mlReady = true; }
+                        translator = com.google.mlkit.nl.translate.Translation.getClient(new com.google.mlkit.nl.translate.TranslatorOptions.Builder().setSourceLanguage(a).setTargetLanguage(b).build());
+                        trFrom = a; trTo = b;
+                    }
+                    com.google.mlkit.nl.translate.Translator t = translator;
+                    t.downloadModelIfNeeded().addOnFailureListener(e -> translated(id, false, String.valueOf(e.getMessage())))
+                            .addOnSuccessListener(v -> t.translate(text).addOnSuccessListener(r -> translated(id, true, r))
+                                    .addOnFailureListener(e -> translated(id, false, String.valueOf(e.getMessage()))));
+                } catch (RuntimeException e) { translated(id, false, String.valueOf(e.getMessage())); }
+            });
         }
         /** The phone's own text-to-speech settings, where a better voice can be added. The page asks a grown-up first. */
         @JavascriptInterface public void voiceSettings() {
@@ -456,8 +488,15 @@ public class MainActivity extends Activity {
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
         if (code != 9 || picking == null) return;
-        Uri u = result == RESULT_OK && data != null ? data.getData() : null;
-        picking.onReceiveValue(u == null ? null : new Uri[]{u});
+        Uri[] got = null;
+        if (result == RESULT_OK && data != null) {
+            android.content.ClipData c = data.getClipData();
+            if (c != null && c.getItemCount() > 0) {
+                got = new Uri[c.getItemCount()];
+                for (int i = 0; i < got.length; i++) got[i] = c.getItemAt(i).getUri();
+            } else if (data.getData() != null) got = new Uri[]{data.getData()};
+        }
+        picking.onReceiveValue(got);
         picking = null;
     }
 
@@ -530,6 +569,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (translator != null) { translator.close(); translator = null; }
         if (store != null) store.close();
         if (tts != null) tts.shutdown();
         if (printing != null) printing.destroy();
