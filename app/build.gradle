@@ -6,8 +6,8 @@ android {
         applicationId 'com.manojkandan.kathaineram'
         minSdk 26
         targetSdk 36
-        versionCode 31
-        versionName '3.5'
+        versionCode 32
+        versionName '3.6'
         // Phones only need the two ARM kinds; the test emulator asks for x86_64 as well.
         ndk { abiFilters(*(project.hasProperty('emu') ? ['x86_64'] : ['arm64-v8a', 'armeabi-v7a'])) }
     }
